@@ -1,4 +1,5 @@
 import { createServer, type ServerResponse } from "node:http";
+import { services } from "./services.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -19,6 +20,11 @@ const server = createServer((req, res) => {
   if (req.method === "GET" && url.pathname === "/hello") {
     const name = url.searchParams.get("name") ?? "stranger";
     return sendJson(res, 200, { message: `Hello, ${name}` });
+  }
+
+  if (req.method === "GET" && url.pathname === "/services") {
+    const activeServices = services.filter((service) => service.active);
+    return sendJson(res, 200, activeServices);
   }
 
   sendJson(res, 404, { error: "Not found" });
