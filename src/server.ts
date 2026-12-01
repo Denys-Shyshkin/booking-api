@@ -1,8 +1,36 @@
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
+
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(body));
+}
 
 const server = createServer((req, res) => {
   console.log(req.method, req.url);
-  res.end("Hello from booking-api");
+
+  const url = new URL(req.url ?? "/", "http://localhost");
+
+  if (req.method === "GET" && url.pathname === "/") {
+    return sendJson(res, 200, { message: "Hello from booking-api" });
+  }
+
+  if (req.method === "GET" && url.pathname === "/hello") {
+    const name = url.searchParams.get("name") ?? "stranger";
+    return sendJson(res, 200, { message: `Hello, ${name}` });
+  }
+
+  sendJson(res, 404, { error: "Not found" });
 });
 
 server.listen(3000, () => console.log("Listening on http://localhost:3000"));
+
+function shutdown(signal: string): void {
+  console.log(`${signal} received, closing server...`);
+  server.close(() => {
+    console.log("Server closed");
+    process.exit(0);
+  });
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
