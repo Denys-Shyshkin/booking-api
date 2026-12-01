@@ -13,13 +13,11 @@ const server = createServer((req, res) => {
 
   const url = new URL(req.url ?? "/", "http://localhost");
 
-  if (req.method === "GET" && url.pathname === "/") {
-    return sendJson(res, 200, { message: "Hello from booking-api" });
-  }
-
-  if (req.method === "GET" && url.pathname === "/hello") {
-    const name = url.searchParams.get("name") ?? "stranger";
-    return sendJson(res, 200, { message: `Hello, ${name}` });
+  if (req.method === "GET" && url.pathname === "/health") {
+    return sendJson(res, 200, {
+      status: "ok",
+      uptime: Math.round(process.uptime()),
+    });
   }
 
   if (req.method === "GET" && url.pathname === "/services") {
