@@ -27,6 +27,23 @@ const server = createServer((req, res) => {
     return sendJson(res, 200, activeServices);
   }
 
+  if (req.method === "GET" && url.pathname.startsWith("/services/")) {
+    const segments = url.pathname.split("/");
+    const serviceId = segments[2];
+
+    if (!serviceId || segments.length > 3) {
+      return sendJson(res, 404, { error: "Service not found" });
+    }
+
+    const service = services.find((s) => s.active && s.id === serviceId);
+
+    if (!service) {
+      return sendJson(res, 404, { error: "Service not found" });
+    }
+
+    return sendJson(res, 200, service);
+  }
+
   sendJson(res, 404, { error: "Not found" });
 });
 
