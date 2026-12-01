@@ -1,5 +1,7 @@
 import { createServer, type ServerResponse } from "node:http";
 
+const PORT = Number(process.env.PORT ?? 3000);
+
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(body));
@@ -22,7 +24,7 @@ const server = createServer((req, res) => {
   sendJson(res, 404, { error: "Not found" });
 });
 
-server.listen(3000, () => console.log("Listening on http://localhost:3000"));
+server.listen(PORT, () => console.log(`Listening on http://localhost:${PORT}`));
 
 function shutdown(signal: string): void {
   console.log(`${signal} received, closing server...`);
