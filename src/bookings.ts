@@ -89,3 +89,11 @@ export function createBooking(data: CreateBookingInput): Booking {
 
   return booking;
 }
+
+export function listBookings(): Booking[] {
+  return [...bookings];
+}
+
+export function findBooking(bookingId: string): Booking | undefined {
+  return bookings.find((b) => b.id === bookingId);
+}

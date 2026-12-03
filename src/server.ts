@@ -5,6 +5,8 @@ import {
   isCreateBookingInput,
   createBooking,
   type Booking,
+  listBookings,
+  findBooking,
 } from "./bookings.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -46,6 +48,28 @@ const server = createServer(async (req, res) => {
     }
 
     return sendJson(res, 200, service);
+  }
+
+  if (req.method === "GET" && url.pathname === "/bookings") {
+    const bookings = listBookings();
+    return sendJson(res, 200, bookings);
+  }
+
+  if (req.method === "GET" && url.pathname.startsWith("/bookings/")) {
+    const segments = url.pathname.split("/");
+    const bookingId = segments[2];
+
+    if (!bookingId || segments.length > 3) {
+      return sendJson(res, 404, { error: "Booking not found" });
+    }
+
+    const booking = findBooking(bookingId);
+
+    if (!booking) {
+      return sendJson(res, 404, { error: "Booking not found" });
+    }
+
+    return sendJson(res, 200, booking);
   }
 
   if (req.method === "POST" && url.pathname === "/bookings") {
