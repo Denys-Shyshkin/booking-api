@@ -3,8 +3,8 @@ import { services } from "./services.js";
 import { readJsonBody, HttpError } from "./body.js";
 import {
   isCreateBookingInput,
-  validateBookingInput,
-  type CreateBookingInput,
+  createBooking,
+  type Booking,
 } from "./bookings.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -72,19 +72,20 @@ const server = createServer(async (req, res) => {
       });
     }
 
-    let booking: CreateBookingInput;
+    let booking: Booking;
     try {
-      booking = validateBookingInput(data);
+      booking = createBooking(data);
     } catch (err) {
       if (err instanceof HttpError) {
         return sendJson(res, err.status, { error: err.message });
       }
 
-      console.error("Failed to validate body:", err);
+      console.error("Failed to create booking:", err);
       return sendJson(res, 500, { error: "Something went wrong" });
     }
 
-    return sendJson(res, 200, { received: booking });
+    res.setHeader("Location", `/bookings/${booking.id}`);
+    return sendJson(res, 201, booking);
   }
 
   sendJson(res, 404, { error: "Not found" });

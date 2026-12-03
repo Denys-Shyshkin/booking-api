@@ -1,11 +1,27 @@
 import { services } from "./services.js";
 import { HttpError } from "./body.js";
+import { randomUUID } from "node:crypto";
+
+const MS_IN_MIN = 60_000;
 
 export type CreateBookingInput = {
   serviceId: string;
   clientName: string;
   startTime: string;
 };
+
+export type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed";
+
+export type Booking = {
+  id: string;
+  serviceId: string;
+  clientName: string;
+  startTime: string; // UTC ISO, e.g. "2027-01-15T10:00:00.000Z"
+  endTime: string; // UTC ISO, computed by the server
+  status: BookingStatus;
+};
+
+const bookings: Booking[] = [];
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -46,24 +62,30 @@ export function isCreateBookingInput(
   return true;
 }
 
-export function validateBookingInput(
-  data: CreateBookingInput,
-): CreateBookingInput {
+export function createBooking(data: CreateBookingInput): Booking {
   const service = services.find((s) => s.active && s.id === data.serviceId);
   if (!service) {
     throw new HttpError(400, "Service doesn't exist");
   }
 
-  const startTimeMs = new Date(data.startTime).getTime();
+  const startTimeDate = new Date(data.startTime);
+  const startTimeMs = startTimeDate.getTime();
   if (Date.now() >= startTimeMs) {
     throw new HttpError(400, "Start time must be in the future");
   }
 
-  const booking: CreateBookingInput = {
+  const endTimeMs = startTimeMs + service.durationMinutes * MS_IN_MIN;
+
+  const booking: Booking = {
+    id: randomUUID(),
     serviceId: data.serviceId,
     clientName: data.clientName.trim(),
-    startTime: data.startTime,
+    startTime: startTimeDate.toISOString(),
+    endTime: new Date(endTimeMs).toISOString(),
+    status: "pending",
   };
+
+  bookings.push(booking);
 
   return booking;
 }
