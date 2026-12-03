@@ -1,5 +1,11 @@
 import { createServer, type ServerResponse } from "node:http";
 import { services } from "./services.js";
+import { readJsonBody, HttpError } from "./body.js";
+import {
+  isCreateBookingInput,
+  validateBookingInput,
+  type CreateBookingInput,
+} from "./bookings.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -8,7 +14,7 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
-const server = createServer((req, res) => {
+const server = createServer(async (req, res) => {
   console.log(req.method, req.url);
 
   const url = new URL(req.url ?? "/", "http://localhost");
@@ -40,6 +46,45 @@ const server = createServer((req, res) => {
     }
 
     return sendJson(res, 200, service);
+  }
+
+  if (req.method === "POST" && url.pathname === "/bookings") {
+    let data: unknown;
+
+    try {
+      data = await readJsonBody(req);
+    } catch (err) {
+      if (err instanceof HttpError) {
+        if (err.closeConnection) {
+          res.setHeader("Connection", "close");
+        }
+        return sendJson(res, err.status, { error: err.message });
+      }
+
+      console.error("Failed to read body:", err);
+      return;
+    }
+
+    if (!isCreateBookingInput(data)) {
+      return sendJson(res, 400, {
+        error:
+          "Body must be { serviceId: non-empty string, clientName: non-empty string (max 100), startTime: UTC ISO string ending in Z, e.g. 2027-01-15T10:00:00Z }",
+      });
+    }
+
+    let booking: CreateBookingInput;
+    try {
+      booking = validateBookingInput(data);
+    } catch (err) {
+      if (err instanceof HttpError) {
+        return sendJson(res, err.status, { error: err.message });
+      }
+
+      console.error("Failed to validate body:", err);
+      return sendJson(res, 500, { error: "Something went wrong" });
+    }
+
+    return sendJson(res, 200, { received: booking });
   }
 
   sendJson(res, 404, { error: "Not found" });
