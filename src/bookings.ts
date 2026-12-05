@@ -1,12 +1,13 @@
 import { services } from "./services.js";
 import { HttpError } from "./body.js";
 import { randomUUID } from "node:crypto";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
 import { dirname } from "node:path";
 
 const MS_IN_MIN = 60_000;
 
 const BOOKINGS_FILE = process.env.BOOKINGS_FILE ?? "data/bookings.json";
+const TEMP_BOOKINGS_FILE = `${BOOKINGS_FILE}.tmp`;
 const BOOKINGS_FOLDER = dirname(BOOKINGS_FILE);
 
 const BOOKING_STATUSES = [
@@ -115,7 +116,8 @@ function isArray(value: unknown): value is Array<unknown> {
 
 async function addBooking(booking: Booking): Promise<void> {
   await mkdir(BOOKINGS_FOLDER, { recursive: true });
-  await writeFile(BOOKINGS_FILE, JSON.stringify([...bookings, booking]));
+  await writeFile(TEMP_BOOKINGS_FILE, JSON.stringify([...bookings, booking]));
+  await rename(TEMP_BOOKINGS_FILE, BOOKINGS_FILE);
   bookings.push(booking);
 }
 

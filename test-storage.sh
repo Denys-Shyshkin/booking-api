@@ -353,4 +353,28 @@ fi
 stop_server
 
 echo
+echo "== Atomic write (2d)"
+ADIR="$TMP/atomic/data"
+AFILE="$ADIR/bookings.json"
+inode() { ls -i "$1" 2>/dev/null | awk '{print $1}'; }
+start_server "$AFILE"
+if [[ "$STARTED" != yes ]]; then
+  fail "#37-#38 server should start (got: $STARTED)"
+  show_log
+else
+  post "Олена"
+  BEFORE=$(inode "$AFILE")
+  post "Андрій"
+  AFTER=$(inode "$AFILE")
+  if [[ -n "$BEFORE" && -n "$AFTER" && "$BEFORE" != "$AFTER" ]]; then
+    pass "#37 a save replaces the file (new inode $AFTER, was $BEFORE) instead of rewriting it in place"
+  else
+    fail "#37 a save should replace the file, but the inode stayed '$AFTER' (was '$BEFORE'): the file was rewritten in place"
+  fi
+  others=$(ls -A "$ADIR" | grep -v '^bookings.json$' | tr '\n' ' ')
+  check "#38 no leftover temp files next to bookings.json after successful saves" "${others:-none}" "none"
+fi
+stop_server
+
+echo
 echo "Passed: $PASS, failed: $FAIL"
