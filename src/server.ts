@@ -7,6 +7,7 @@ import {
   type Booking,
   listBookings,
   findBooking,
+  loadBookings,
 } from "./bookings.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -114,6 +115,13 @@ const server = createServer(async (req, res) => {
 
   sendJson(res, 404, { error: "Not found" });
 });
+
+try {
+  await loadBookings();
+} catch (err) {
+  console.error("Failed to load bookings:", err);
+  process.exit(1);
+}
 
 server.listen(PORT, () => console.log(`Listening on http://localhost:${PORT}`));
 

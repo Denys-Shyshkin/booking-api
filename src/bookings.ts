@@ -1,8 +1,18 @@
 import { services } from "./services.js";
 import { HttpError } from "./body.js";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 const MS_IN_MIN = 60_000;
+
+const BOOKINGS_FILE = process.env.BOOKINGS_FILE ?? "data/bookings.json";
+
+const BOOKING_STATUSES = [
+  "pending",
+  "confirmed",
+  "cancelled",
+  "completed",
+] as const;
 
 export type CreateBookingInput = {
   serviceId: string;
@@ -10,7 +20,7 @@ export type CreateBookingInput = {
   startTime: string;
 };
 
-export type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed";
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 export type Booking = {
   id: string;
@@ -62,6 +72,45 @@ export function isCreateBookingInput(
   return true;
 }
 
+function isBooking(value: unknown): value is Booking {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+  if (
+    !("id" in value) ||
+    !("serviceId" in value) ||
+    !("clientName" in value) ||
+    !("startTime" in value) ||
+    !("endTime" in value) ||
+    !("status" in value)
+  ) {
+    return false;
+  }
+
+  const { id, serviceId, clientName, startTime, endTime, status } = value;
+
+  if (
+    !isNonEmptyString(id) ||
+    !isNonEmptyString(serviceId) ||
+    !isNonEmptyString(clientName) ||
+    !isNonEmptyString(startTime) ||
+    !isNonEmptyString(endTime) ||
+    !isNonEmptyString(status)
+  ) {
+    return false;
+  }
+
+  if (!(BOOKING_STATUSES as readonly string[]).includes(status)) {
+    return false;
+  }
+
+  return true;
+}
+
+function isArray(value: unknown): value is Array<unknown> {
+  return Array.isArray(value);
+}
+
 export function createBooking(data: CreateBookingInput): Booking {
   const service = services.find((s) => s.active && s.id === data.serviceId);
   if (!service) {
@@ -96,4 +145,37 @@ export function listBookings(): Booking[] {
 
 export function findBooking(bookingId: string): Booking | undefined {
   return bookings.find((b) => b.id === bookingId);
+}
+
+export async function loadBookings(): Promise<void> {
+  let bookingsText: string;
+  try {
+    bookingsText = await readFile(BOOKINGS_FILE, "utf8");
+  } catch (err) {
+    if (err instanceof Error && "code" in err && err.code === "ENOENT") {
+      console.log(`No bookings yet in ${BOOKINGS_FILE}`);
+      return;
+    }
+
+    throw err;
+  }
+
+  let result: unknown;
+  try {
+    result = JSON.parse(bookingsText);
+  } catch {
+    throw new Error(`The content is not a valid JSON in ${BOOKINGS_FILE}`);
+  }
+
+  if (!isArray(result)) {
+    throw new Error(`The content is not an array in ${BOOKINGS_FILE}`);
+  }
+
+  if (!result.every(isBooking)) {
+    throw new Error(`The content is not an array of valid bookings in ${BOOKINGS_FILE}`);
+  }
+
+  bookings.push(...result);
+
+  console.log(`${result.length} bookings were loaded from ${BOOKINGS_FILE}`);
 }
