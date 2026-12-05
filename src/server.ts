@@ -99,7 +99,7 @@ const server = createServer(async (req, res) => {
 
     let booking: Booking;
     try {
-      booking = createBooking(data);
+      booking = await createBooking(data);
     } catch (err) {
       if (err instanceof HttpError) {
         return sendJson(res, err.status, { error: err.message });

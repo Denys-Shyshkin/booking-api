@@ -1,11 +1,13 @@
 import { services } from "./services.js";
 import { HttpError } from "./body.js";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 
 const MS_IN_MIN = 60_000;
 
 const BOOKINGS_FILE = process.env.BOOKINGS_FILE ?? "data/bookings.json";
+const BOOKINGS_FOLDER = dirname(BOOKINGS_FILE);
 
 const BOOKING_STATUSES = [
   "pending",
@@ -111,7 +113,9 @@ function isArray(value: unknown): value is Array<unknown> {
   return Array.isArray(value);
 }
 
-export function createBooking(data: CreateBookingInput): Booking {
+export async function createBooking(
+  data: CreateBookingInput,
+): Promise<Booking> {
   const service = services.find((s) => s.active && s.id === data.serviceId);
   if (!service) {
     throw new HttpError(400, "Service doesn't exist");
@@ -133,6 +137,9 @@ export function createBooking(data: CreateBookingInput): Booking {
     endTime: new Date(endTimeMs).toISOString(),
     status: "pending",
   };
+
+  await mkdir(BOOKINGS_FOLDER, { recursive: true });
+  await writeFile(BOOKINGS_FILE, JSON.stringify([...bookings, booking]));
 
   bookings.push(booking);
 
@@ -172,7 +179,9 @@ export async function loadBookings(): Promise<void> {
   }
 
   if (!result.every(isBooking)) {
-    throw new Error(`The content is not an array of valid bookings in ${BOOKINGS_FILE}`);
+    throw new Error(
+      `The content is not an array of valid bookings in ${BOOKINGS_FILE}`,
+    );
   }
 
   bookings.push(...result);

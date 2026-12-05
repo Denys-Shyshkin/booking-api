@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lesson 1.3, homework 2a: loading bookings from a JSON file at startup.
+# Lesson 1.3, homework 2a + 2b: loading bookings at startup, saving them on POST.
 # Starts its own server for every case (port 3999, temp files only):
 # your dev server and data/bookings.json are never touched.
 # Usage: bash test-storage.sh   (run from the booking-api folder)
@@ -10,6 +10,7 @@ PORT=3999
 BASE="http://localhost:$PORT"
 TSX="./node_modules/.bin/tsx"
 TMP=$(mktemp -d)
+TMP_NAME=$(basename "$TMP")
 LOG="$TMP/server.log"
 PASS=0
 FAIL=0
@@ -77,6 +78,25 @@ js() {
 }
 
 show_log() { sed 's/^/   log: /' "$LOG" | head -5; }
+
+# post <clientName>: POST a valid booking. Sets STATUS and BODY.
+post() {
+  local out
+  out=$(curl -s -w $'\n%{http_code}' -H "Content-Type: application/json" \
+    -d "{\"serviceId\":\"s1\",\"startTime\":\"2027-03-01T10:00:00Z\",\"clientName\":\"$1\"}" "$BASE/bookings")
+  STATUS="${out##*$'\n'}"
+  BODY="${out%$'\n'*}"
+}
+
+# check <label> <actual> <expected>
+check() {
+  if [[ "$2" == "$3" ]]; then pass "$1"; else fail "$1: expected '$3', got '$2'"; fi
+}
+
+# file_js <file> <expression>: like js, but reads the JSON from a file
+file_js() {
+  if [[ -f "$1" ]]; then js "$(cat "$1")" "$2"; else printf '<no file>'; fi
+}
 
 # expect_start <label> <file> <expected number of bookings>
 expect_start() {
@@ -185,6 +205,70 @@ if [[ -r "$TMP/locked.json" ]]; then
 else
   expect_refuse "#13 unreadable file (EACCES)" "$TMP/locked.json"
 fi
+
+echo
+echo "== Saving on POST (2b)"
+DATA_DIR="$TMP/save/data"
+SAVE_FILE="$DATA_DIR/bookings.json"
+start_server "$SAVE_FILE"
+if [[ "$STARTED" != yes ]]; then
+  fail "#14-#18 server should start with a missing data folder (got: $STARTED)"
+  show_log
+else
+  post "Олена"
+  ID_A=$(js "$BODY" 'b.id')
+  check "#14 first POST → 201" "$STATUS" "201"
+  check "#15 the file and its folder were created, file holds 1 booking" "$(file_js "$SAVE_FILE" 'b.length')" "1"
+  check "#16 the saved booking is the one returned by POST" "$(file_js "$SAVE_FILE" 'b[0] && b[0].id')" "$ID_A"
+
+  post "Андрій"
+  ID_B=$(js "$BODY" 'b.id')
+  check "#17 second POST → 201, file holds 2 bookings" "$STATUS/$(file_js "$SAVE_FILE" 'b.length')" "201/2"
+
+  curl -s -o /dev/null -H "Content-Type: application/json" -d '{"serviceId":"s99","startTime":"2027-03-01T10:00:00Z","clientName":"X"}' "$BASE/bookings"
+  curl -s -o /dev/null -H "Content-Type: application/json" -d '{"serviceId":' "$BASE/bookings"
+  check "#18 rejected POSTs (400) don't change the file" "$(file_js "$SAVE_FILE" 'b.length')" "2"
+fi
+stop_server
+
+echo
+echo "== Restart: bookings survive (2b)"
+start_server "$SAVE_FILE"
+if [[ "$STARTED" != yes ]]; then
+  fail "#19-#21 server should start with the file it saved (got: $STARTED${EXIT_CODE:+, exit code $EXIT_CODE})"
+  show_log
+else
+  list=$(curl -s "$BASE/bookings")
+  check "#19 after restart GET /bookings has both saved bookings" \
+    "$(js "$list" "b.length + ':' + b.some((x) => x.id === '$ID_A') + ':' + b.some((x) => x.id === '$ID_B')")" "2:true:true"
+  check "#20 UTF-8 name survived the round trip" "$(js "$(curl -s "$BASE/bookings/$ID_A")" 'b.clientName')" "Олена"
+  post "Ірина"
+  check "#21 POST after restart → 201, file holds 3 bookings" "$STATUS/$(file_js "$SAVE_FILE" 'b.length')" "201/3"
+fi
+stop_server
+
+echo
+echo "== Write fails (2b)"
+FAIL_DIR="$TMP/fail/data"
+mkdir -p "$FAIL_DIR"
+start_server "$FAIL_DIR/bookings.json"
+if [[ "$STARTED" != yes ]]; then
+  fail "#22-#26 server should start (got: $STARTED)"
+  show_log
+else
+  post "Олена"
+  check "#22 POST while the file can be written → 201" "$STATUS" "201"
+  # Replace the data folder with a plain file: any write into it now fails (even as root).
+  rm -rf "$FAIL_DIR"
+  touch "$FAIL_DIR"
+  post "Андрій"
+  check "#23 POST when the write fails → 500" "$STATUS" "500"
+  check "#24 the 500 body is a generic error, no internals" \
+    "$(js "$BODY" "typeof b.error === 'string' && !/ENOTDIR|EEXIST|EACCES|$TMP_NAME/.test(b.error)")" "true"
+  check "#25 the failed booking is not in GET /bookings (still 1)" "$(js "$(curl -s "$BASE/bookings")" 'b.length')" "1"
+  check "#26 the server is still running" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/health")" "200"
+fi
+stop_server
 
 echo
 echo "Passed: $PASS, failed: $FAIL"
