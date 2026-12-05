@@ -113,6 +113,20 @@ function isArray(value: unknown): value is Array<unknown> {
   return Array.isArray(value);
 }
 
+async function addBooking(booking: Booking): Promise<void> {
+  await mkdir(BOOKINGS_FOLDER, { recursive: true });
+  await writeFile(BOOKINGS_FILE, JSON.stringify([...bookings, booking]));
+  bookings.push(booking);
+}
+
+let queue: Promise<void> = Promise.resolve();
+
+function addBookingQueued(booking: Booking): Promise<void> {
+  const run = queue.then(() => addBooking(booking));
+  queue = run.catch(() => {});
+  return run;
+}
+
 export async function createBooking(
   data: CreateBookingInput,
 ): Promise<Booking> {
@@ -138,10 +152,7 @@ export async function createBooking(
     status: "pending",
   };
 
-  await mkdir(BOOKINGS_FOLDER, { recursive: true });
-  await writeFile(BOOKINGS_FILE, JSON.stringify([...bookings, booking]));
-
-  bookings.push(booking);
+  await addBookingQueued(booking);
 
   return booking;
 }

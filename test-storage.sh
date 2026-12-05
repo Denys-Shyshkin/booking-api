@@ -15,11 +15,13 @@ LOG="$TMP/server.log"
 PASS=0
 FAIL=0
 PID=""
+BARE_FILE="test-storage-$$.json"
 
 cleanup() {
   [[ -n "$PID" ]] && kill "$PID" 2>/dev/null && wait "$PID" 2>/dev/null
   chmod -R u+rw "$TMP" 2>/dev/null
   rm -rf "$TMP"
+  rm -f "$BARE_FILE"
 }
 trap cleanup EXIT
 
@@ -267,6 +269,86 @@ else
     "$(js "$BODY" "typeof b.error === 'string' && !/ENOTDIR|EEXIST|EACCES|$TMP_NAME/.test(b.error)")" "true"
   check "#25 the failed booking is not in GET /bookings (still 1)" "$(js "$(curl -s "$BASE/bookings")" 'b.length')" "1"
   check "#26 the server is still running" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/health")" "200"
+fi
+stop_server
+
+echo
+echo "== Bare file name, no folder part (2c)"
+start_server "$BARE_FILE"
+if [[ "$STARTED" != yes ]]; then
+  fail "#27 server should start with BOOKINGS_FILE=$BARE_FILE (got: $STARTED)"
+  show_log
+else
+  post "Олена"
+  check "#27 BOOKINGS_FILE=$BARE_FILE: POST → 201, file created next to package.json" \
+    "$STATUS/$(file_js "$BARE_FILE" 'b.length')" "201/1"
+fi
+stop_server
+
+echo
+echo "== 20 POSTs at the same moment (2c)"
+N=20
+CONC_FILE="$TMP/conc/bookings.json"
+start_server "$CONC_FILE"
+if [[ "$STARTED" != yes ]]; then
+  fail "#28-#32 server should start (got: $STARTED)"
+  show_log
+else
+  pids=()
+  for i in $(seq 1 $N); do
+    curl -s -o "$TMP/resp_$i.json" -w '%{http_code}' -H "Content-Type: application/json" \
+      -d "{\"serviceId\":\"s1\",\"startTime\":\"2027-04-01T10:00:00Z\",\"clientName\":\"Client $i\"}" \
+      "$BASE/bookings" > "$TMP/status_$i" &
+    pids+=($!)
+  done
+  wait "${pids[@]}"
+
+  ok=0
+  ids=""
+  for i in $(seq 1 $N); do
+    [[ "$(cat "$TMP/status_$i")" == "201" ]] && ok=$((ok + 1))
+    ids="$ids $(js "$(cat "$TMP/resp_$i.json")" 'b.id')"
+  done
+  check "#28 all $N POSTs → 201" "$ok" "$N"
+  check "#29 GET /bookings has $N" "$(js "$(curl -s "$BASE/bookings")" 'b.length')" "$N"
+  check "#30 the file is valid JSON and holds $N bookings" "$(file_js "$CONC_FILE" 'b.length')" "$N"
+  missing=0
+  for id in $ids; do
+    [[ "$(file_js "$CONC_FILE" "b.some((x) => x.id === '$id')")" == "true" ]] || missing=$((missing + 1))
+  done
+  check "#31 every id returned by a 201 is in the file (missing)" "$missing" "0"
+fi
+stop_server
+
+start_server "$CONC_FILE"
+if [[ "$STARTED" != yes ]]; then
+  fail "#32 after restart the server should start with the file (got: $STARTED${EXIT_CODE:+, exit code $EXIT_CODE})"
+  show_log
+else
+  check "#32 after restart GET /bookings has all $N" "$(js "$(curl -s "$BASE/bookings")" 'b.length')" "$N"
+fi
+stop_server
+
+echo
+echo "== Write fails inside the save itself (2c)"
+QDIR="$TMP/qfail/data"
+QFILE="$QDIR/bookings.json"
+mkdir -p "$QDIR"
+start_server "$QFILE"
+if [[ "$STARTED" != yes ]]; then
+  fail "#33-#36 server should start (got: $STARTED)"
+  show_log
+else
+  post "Олена"
+  check "#33 POST while the file can be written → 201" "$STATUS" "201"
+  # Put a folder where the file should be: the folder still exists, but writing the file now fails.
+  rm -f "$QFILE"
+  mkdir "$QFILE"
+  post "Андрій"
+  check "#34 POST when writing the file fails → 500" "$STATUS" "500"
+  sleep 0.5
+  check "#35 the server is still running" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/health")" "200"
+  check "#36 the failed booking is not in GET /bookings (still 1)" "$(js "$(curl -s "$BASE/bookings")" 'b.length')" "1"
 fi
 stop_server
 
