@@ -7,7 +7,9 @@
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [],
   "author": "",
@@ -15,6 +17,7 @@
   "type": "module",
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "prettier": "3.10.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
