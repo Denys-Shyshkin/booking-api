@@ -8,7 +8,7 @@
 BASE="${1:-http://localhost:3000}"
 URL="$BASE/bookings"
 J="Content-Type: application/json"
-FUTURE="2027-01-15T10:00:00Z"
+FUTURE="2099-01-15T10:00:00Z"
 PASS=0
 FAIL=0
 HEADERS_FILE=$(mktemp)
@@ -73,20 +73,20 @@ ID1=$(field id)
 CREATED1="$BODY"
 LOCATION1=$(header location)
 expect_eq "#1 clientName trimmed" "$(field clientName)" "Олена"
-expect_eq "#1 startTime normalized" "$(field startTime)" "2027-01-15T10:00:00.000Z"
-expect_eq "#1 endTime = start + 90 min" "$(field endTime)" "2027-01-15T11:30:00.000Z"
+expect_eq "#1 startTime normalized" "$(field startTime)" "2099-01-15T10:00:00.000Z"
+expect_eq "#1 endTime = start + 90 min" "$(field endTime)" "2099-01-15T11:30:00.000Z"
 expect_eq "#1 status is pending" "$(field status)" "pending"
 expect_eq "#1 Location header" "$LOCATION1" "/bookings/$ID1"
 
-run "#2 valid booking (s2, 30 min, short time)" 201 -H "$J" -d '{"serviceId":"s2","startTime":"2027-01-15T10:00Z","clientName":"Андрій"}' "$URL"
+run "#2 valid booking (s2, 30 min, short time)" 201 -H "$J" -d '{"serviceId":"s2","startTime":"2099-01-15T10:00Z","clientName":"Андрій"}' "$URL"
 ID2=$(field id)
-expect_eq "#2 endTime = start + 30 min" "$(field endTime)" "2027-01-15T10:30:00.000Z"
+expect_eq "#2 endTime = start + 30 min" "$(field endTime)" "2099-01-15T10:30:00.000Z"
 expect_eq "#2 different id from #1" "$([[ -n "$ID1" && "$ID1" != "<missing>" && "$ID1" != "$ID2" ]] && echo yes || echo no)" "yes"
 
 run "#3 client tries to set id/status/endTime" 201 -H "$J" -d "{\"serviceId\":\"s1\",\"startTime\":\"$FUTURE\",\"clientName\":\"Олена\",\"id\":\"hacked\",\"status\":\"confirmed\",\"endTime\":\"2030-01-01T00:00:00Z\"}" "$URL"
 expect_eq "#3 id set by the server" "$([[ "$(field id)" != "hacked" && "$(field id)" != "<missing>" ]] && echo yes || echo no)" "yes"
 expect_eq "#3 status still pending" "$(field status)" "pending"
-expect_eq "#3 endTime computed, not taken" "$(field endTime)" "2027-01-15T11:30:00.000Z"
+expect_eq "#3 endTime computed, not taken" "$(field endTime)" "2099-01-15T11:30:00.000Z"
 
 echo
 echo "== Validation (3b): shape"
@@ -98,7 +98,7 @@ run "#8 blank clientName" 400 -H "$J" -d "{\"serviceId\":\"s1\",\"startTime\":\"
 LONG_NAME=$(printf 'a%.0s' {1..101})
 run "#9 clientName longer than 100" 400 -H "$J" -d "{\"serviceId\":\"s1\",\"startTime\":\"$FUTURE\",\"clientName\":\"$LONG_NAME\"}" "$URL"
 run "#10 invalid date" 400 -H "$J" -d '{"serviceId":"s1","startTime":"tomorrow","clientName":"Олена"}' "$URL"
-run "#11 date without Z" 400 -H "$J" -d '{"serviceId":"s1","startTime":"2027-01-15T10:00:00","clientName":"Олена"}' "$URL"
+run "#11 date without Z" 400 -H "$J" -d '{"serviceId":"s1","startTime":"2099-01-15T10:00:00","clientName":"Олена"}' "$URL"
 
 echo
 echo "== Validation (3b): business rules"
