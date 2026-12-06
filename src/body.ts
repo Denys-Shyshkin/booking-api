@@ -27,6 +27,10 @@ async function readBodyBuffer(req: IncomingMessage): Promise<Buffer> {
   let totalBytes = 0;
 
   for await (const chunk of req) {
+    if (!Buffer.isBuffer(chunk)) {
+      throw new Error(`Expected a Buffer chunk, got ${typeof chunk}`);
+    }
+
     totalBytes += chunk.length;
     if (totalBytes > MAX_BODY_BYTES) {
       throw new HttpError(

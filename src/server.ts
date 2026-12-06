@@ -1,4 +1,8 @@
-import { createServer, type ServerResponse } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
 import { services } from "./services.js";
 import { readJsonBody, HttpError } from "./body.js";
 import {
@@ -17,7 +21,10 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
-const server = createServer(async (req, res) => {
+async function requestListener(
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
   console.log(req.method, req.url);
 
   const url = new URL(req.url ?? "/", "http://localhost");
@@ -86,8 +93,7 @@ const server = createServer(async (req, res) => {
         return sendJson(res, err.status, { error: err.message });
       }
 
-      console.error("Failed to read body:", err);
-      return;
+      throw err;
     }
 
     if (!isCreateBookingInput(data)) {
@@ -105,8 +111,7 @@ const server = createServer(async (req, res) => {
         return sendJson(res, err.status, { error: err.message });
       }
 
-      console.error("Failed to create booking:", err);
-      return sendJson(res, 500, { error: "Something went wrong" });
+      throw err;
     }
 
     res.setHeader("Location", `/bookings/${booking.id}`);
@@ -114,6 +119,15 @@ const server = createServer(async (req, res) => {
   }
 
   sendJson(res, 404, { error: "Not found" });
+}
+
+const server = createServer((req, res) => {
+  requestListener(req, res).catch((err: unknown) => {
+    console.error("Failed request:", err);
+    if (!res.headersSent) {
+      sendJson(res, 500, { error: "Something went wrong" });
+    }
+  });
 });
 
 try {
