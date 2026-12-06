@@ -1,8 +1,8 @@
 import { services } from "./services.js";
-import { HttpError } from "./body.js";
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
 import { dirname } from "node:path";
+import { HttpError } from "./http-error.js";
 
 const MS_IN_MIN = 60_000;
 

@@ -4,7 +4,7 @@ import {
   type ServerResponse,
 } from "node:http";
 import { services } from "./services.js";
-import { readJsonBody, HttpError } from "./body.js";
+import { readJsonBody } from "./body.js";
 import {
   isCreateBookingInput,
   createBooking,
@@ -13,6 +13,8 @@ import {
   findBooking,
   loadBookings,
 } from "./bookings.js";
+import { HttpError } from "./http-error.js";
+import { getIdFromPathname } from "./url-helpers.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -42,10 +44,9 @@ async function requestListener(
   }
 
   if (req.method === "GET" && url.pathname.startsWith("/services/")) {
-    const segments = url.pathname.split("/");
-    const serviceId = segments[2];
+    const serviceId = getIdFromPathname(url.pathname, "/services/");
 
-    if (!serviceId || segments.length > 3) {
+    if (!serviceId) {
       return sendJson(res, 404, { error: "Service not found" });
     }
 
@@ -64,10 +65,9 @@ async function requestListener(
   }
 
   if (req.method === "GET" && url.pathname.startsWith("/bookings/")) {
-    const segments = url.pathname.split("/");
-    const bookingId = segments[2];
+    const bookingId = getIdFromPathname(url.pathname, "/bookings/");
 
-    if (!bookingId || segments.length > 3) {
+    if (!bookingId) {
       return sendJson(res, 404, { error: "Booking not found" });
     }
 

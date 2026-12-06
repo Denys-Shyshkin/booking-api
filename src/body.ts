@@ -1,19 +1,7 @@
 import { type IncomingMessage } from "node:http";
+import { HttpError } from "./http-error.js";
 
 const MAX_BODY_BYTES = 100 * 1024; // 100 KB
-
-export class HttpError extends Error {
-  status: number;
-  closeConnection: boolean;
-
-  constructor(status: number, message: string, closeConnection = false) {
-    super(message);
-
-    this.name = new.target.name;
-    this.status = status;
-    this.closeConnection = closeConnection;
-  }
-}
 
 function isJsonContentType(header: string | undefined): boolean {
   return (
