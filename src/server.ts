@@ -5,16 +5,11 @@ import {
 } from "node:http";
 import { services } from "./services.js";
 import { readJsonBody } from "./body.js";
-import {
-  isCreateBookingInput,
-  createBooking,
-  type Booking,
-  listBookings,
-  findBooking,
-  loadBookings,
-} from "./bookings.js";
+import { createBooking } from "./bookings.js";
 import { HttpError } from "./http-error.js";
 import { getIdFromPathname } from "./url-helpers.js";
+import { isCreateBookingInput, type Booking } from "./booking-model.js";
+import { findBooking, listBookings, loadBookings } from "./booking-storage.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
