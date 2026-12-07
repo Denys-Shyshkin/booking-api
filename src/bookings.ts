@@ -1,4 +1,4 @@
-import { services } from "./services.js";
+import { getActiveServiceById } from "./services.js";
 import { randomUUID } from "node:crypto";
 import { HttpError } from "./http-error.js";
 import { type Booking, type CreateBookingInput } from "./booking-model.js";
@@ -9,7 +9,7 @@ const MS_IN_MIN = 60_000;
 export async function createBooking(
   data: CreateBookingInput,
 ): Promise<Booking> {
-  const service = services.find((s) => s.active && s.id === data.serviceId);
+  const service = getActiveServiceById(data.serviceId);
   if (!service) {
     throw new HttpError(400, "Service doesn't exist");
   }

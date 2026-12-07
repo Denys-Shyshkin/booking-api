@@ -36,3 +36,11 @@ export const services: readonly Service[] = [
     active: false,
   },
 ];
+
+export function getActiveServices(): Service[] {
+  return services.filter((s) => s.active);
+}
+
+export function getActiveServiceById(serviceId: string): Service | undefined {
+  return services.find((s) => s.active && s.id === serviceId);
+}
