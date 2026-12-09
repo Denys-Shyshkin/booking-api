@@ -2,10 +2,14 @@ import { createServer } from "node:http";
 import { loadBookings } from "./booking-storage.js";
 import { router } from "./router.js";
 import { sendJson } from "./http-helpers.js";
+import express from "express";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
-const server = createServer((req, res) => {
+const app = express();
+app.disable("x-powered-by");
+
+app.use((req, res) => {
   router(req, res).catch((err: unknown) => {
     console.error("Failed request:", err);
     if (!res.headersSent) {
@@ -13,6 +17,8 @@ const server = createServer((req, res) => {
     }
   });
 });
+
+const server = createServer(app);
 
 try {
   await loadBookings();
