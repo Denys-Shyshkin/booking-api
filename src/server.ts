@@ -2,20 +2,28 @@ import { createServer } from "node:http";
 import { loadBookings } from "./booking-storage.js";
 import { router } from "./router.js";
 import { sendJson } from "./http-helpers.js";
-import express from "express";
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
 const app = express();
 app.disable("x-powered-by");
 
-app.use((req, res) => {
-  router(req, res).catch((err: unknown) => {
-    console.error("Failed request:", err);
-    if (!res.headersSent) {
-      sendJson(res, 500, { error: "Something went wrong" });
-    }
-  });
+app.use(router);
+
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+  console.error("Failed request:", err);
+
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+
+  sendJson(res, 500, { error: "Something went wrong" });
 });
 
 const server = createServer(app);
