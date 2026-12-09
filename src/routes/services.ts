@@ -1,24 +1,17 @@
-import { getIdFromPathname, sendJson } from "../http-helpers.js";
+import { sendJson } from "../http-helpers.js";
 import { getActiveServiceById, getActiveServices } from "../services.js";
-import type { RouteProps } from "./types.js";
+import type { Request, Response } from "express";
 
-export function getServicesHandler(props: RouteProps): void {
-  const { res } = props;
-
+export function getServicesHandler(req: Request, res: Response): void {
   const activeServices = getActiveServices();
   return sendJson(res, 200, activeServices);
 }
 
-export function getServiceHandler(props: RouteProps): void {
-  const { res, url } = props;
-
-  const serviceId = getIdFromPathname(url.pathname, "/services/");
-
-  if (!serviceId) {
-    return sendJson(res, 404, { error: "Service not found" });
-  }
-
-  const service = getActiveServiceById(serviceId);
+export function getServiceHandler(
+  req: Request<{ id: string }>,
+  res: Response,
+): void {
+  const service = getActiveServiceById(req.params.id);
 
   if (!service) {
     return sendJson(res, 404, { error: "Service not found" });

@@ -3,26 +3,19 @@ import { isCreateBookingInput, type Booking } from "../booking-model.js";
 import { findBooking, listBookings } from "../booking-storage.js";
 import { createBooking } from "../bookings.js";
 import { HttpError } from "../http-error.js";
-import { getIdFromPathname, sendJson } from "../http-helpers.js";
-import type { RouteProps } from "./types.js";
+import { sendJson } from "../http-helpers.js";
+import type { Request, Response } from "express";
 
-export function getBookingsHandler(props: RouteProps): void {
-  const { res } = props;
-
+export function getBookingsHandler(req: Request, res: Response): void {
   const bookings = listBookings();
   return sendJson(res, 200, bookings);
 }
 
-export function getBookingHandler(props: RouteProps): void {
-  const { res, url } = props;
-
-  const bookingId = getIdFromPathname(url.pathname, "/bookings/");
-
-  if (!bookingId) {
-    return sendJson(res, 404, { error: "Booking not found" });
-  }
-
-  const booking = findBooking(bookingId);
+export function getBookingHandler(
+  req: Request<{ id: string }>,
+  res: Response,
+): void {
+  const booking = findBooking(req.params.id);
 
   if (!booking) {
     return sendJson(res, 404, { error: "Booking not found" });
@@ -31,9 +24,10 @@ export function getBookingHandler(props: RouteProps): void {
   return sendJson(res, 200, booking);
 }
 
-export async function postBookingHandler(props: RouteProps): Promise<void> {
-  const { req, res } = props;
-
+export async function postBookingHandler(
+  req: Request,
+  res: Response,
+): Promise<void> {
   let data: unknown;
 
   try {
