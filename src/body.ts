@@ -1,4 +1,4 @@
-import { type IncomingMessage } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { HttpError } from "./http-error.js";
 
 const MAX_BODY_BYTES = 100 * 1024; // 100 KB

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+bash test-bookings.sh
+bash test-errors.sh
+bash test-express.sh
+bash test-json.sh
+bash test-paths.sh
+bash test-routing.sh
+bash test-storage.sh"

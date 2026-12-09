@@ -1,6 +1,5 @@
 import { createServer } from "node:http";
 import { loadBookings } from "./booking-storage.js";
-import { sendJson } from "./http-helpers.js";
 import express, {
   type NextFunction,
   type Request,
@@ -45,7 +44,7 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
     return;
   }
 
-  sendJson(res, 500, { error: "Something went wrong" });
+  res.status(500).json({ error: "Something went wrong" });
 });
 
 const server = createServer(app);

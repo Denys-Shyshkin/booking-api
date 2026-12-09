@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "checks": "npm run lint && npm run typecheck && npm run format:check"
+    "checks": "npm run lint && npm run typecheck && npm run format:check",
+    "test:all": "bash scripts/tests.sh"
   },
   "keywords": [],
   "author": "",

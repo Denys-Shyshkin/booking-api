@@ -1,10 +1,9 @@
-import { sendJson } from "../http-helpers.js";
 import { getActiveServiceById, getActiveServices } from "../services.js";
 import type { Request, Response } from "express";
 
 export function getServicesHandler(req: Request, res: Response): void {
   const activeServices = getActiveServices();
-  return sendJson(res, 200, activeServices);
+  res.json(activeServices);
 }
 
 export function getServiceHandler(
@@ -14,8 +13,9 @@ export function getServiceHandler(
   const service = getActiveServiceById(req.params.id);
 
   if (!service) {
-    return sendJson(res, 404, { error: "Service not found" });
+    res.status(404).json({ error: "Service not found" });
+    return;
   }
 
-  return sendJson(res, 200, service);
+  res.json(service);
 }
