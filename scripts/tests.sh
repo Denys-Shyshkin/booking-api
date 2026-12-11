@@ -10,3 +10,4 @@ bash test-routing.sh
 bash test-storage.sh
 bash test-trailing-slash.sh
 bash test-services-router.sh
+bash test-bookings-router.sh

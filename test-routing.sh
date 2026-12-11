@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Lesson 2.1, homework 2c: Express routing replaces router.ts.
-# Checks: router.ts, routes/types.ts, getIdFromPathname and RouteProps are gone; routes use app.get/app.post;
+# Checks: router.ts, routes/types.ts, getIdFromPathname and RouteProps are gone; /health uses app.get and
+# /services and /bookings are mounted routers (check #5 updated in Lesson 2.2, homework 2c);
 # the logger middleware logs every request; unknown routes, wrong methods and trailing slashes get the JSON 404;
 # path params still work.
 # Starts its own server (port 3996, temp bookings file): your dev server and data/ are never touched.
@@ -91,10 +92,13 @@ else
   pass "#4 RouteProps removed"
 fi
 
-if grep -q "app\.get(" src/server.ts && grep -q "app\.post(" src/server.ts; then
-  pass "#5 server.ts registers routes with app.get and app.post"
+# Updated in Lesson 2.2 (homework 2c): resources are routers; only /health is registered on the app.
+if grep -qE 'app\.get\(\s*"/health"' src/server.ts &&
+  grep -qE 'app\.use\(\s*"/services"\s*,' src/server.ts &&
+  grep -qE 'app\.use\(\s*"/bookings"\s*,' src/server.ts; then
+  pass "#5 server.ts registers /health with app.get and mounts routers at /services and /bookings"
 else
-  fail "#5 server.ts registers routes with app.get and app.post: not found"
+  fail "#5 server.ts registers /health with app.get and mounts routers at /services and /bookings: not found"
 fi
 
 echo

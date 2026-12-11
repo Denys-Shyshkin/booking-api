@@ -3,17 +3,20 @@ import { isCreateBookingInput, type Booking } from "../booking-model.js";
 import { findBooking, listBookings } from "../booking-storage.js";
 import { createBooking } from "../bookings.js";
 import { HttpError } from "../http-error.js";
-import type { Request, Response } from "express";
+import { type Request, type Response, Router } from "express";
 
-export function getBookingsHandler(req: Request, res: Response): void {
+export const bookingsRouter = Router();
+
+bookingsRouter.get("/", getBookingsHandler);
+bookingsRouter.get("/:id", getBookingHandler);
+bookingsRouter.post("/", postBookingHandler);
+
+function getBookingsHandler(req: Request, res: Response): void {
   const bookings = listBookings();
   res.json(bookings);
 }
 
-export function getBookingHandler(
-  req: Request<{ id: string }>,
-  res: Response,
-): void {
+function getBookingHandler(req: Request<{ id: string }>, res: Response): void {
   const booking = findBooking(req.params.id);
 
   if (!booking) {
@@ -24,10 +27,7 @@ export function getBookingHandler(
   res.json(booking);
 }
 
-export async function postBookingHandler(
-  req: Request,
-  res: Response,
-): Promise<void> {
+async function postBookingHandler(req: Request, res: Response): Promise<void> {
   let data: unknown;
 
   try {
@@ -64,6 +64,6 @@ export async function postBookingHandler(
     throw err;
   }
 
-  res.setHeader("Location", `/bookings/${booking.id}`);
+  res.setHeader("Location", `${req.baseUrl}/${booking.id}`);
   res.status(201).json(booking);
 }

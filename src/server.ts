@@ -7,11 +7,7 @@ import express, {
 } from "express";
 import { getHealthHandler } from "./routes/health.js";
 import { servicesRouter } from "./routes/services.js";
-import {
-  getBookingHandler,
-  getBookingsHandler,
-  postBookingHandler,
-} from "./routes/bookings.js";
+import { bookingsRouter } from "./routes/bookings.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -35,10 +31,7 @@ app.use((req, res, next) => {
 app.get("/health", getHealthHandler);
 
 app.use("/services", servicesRouter);
-
-app.get("/bookings", getBookingsHandler);
-app.get("/bookings/:id", getBookingHandler);
-app.post("/bookings", postBookingHandler);
+app.use("/bookings", bookingsRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: "Not found" });
