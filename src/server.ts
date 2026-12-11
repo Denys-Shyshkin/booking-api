@@ -17,10 +17,18 @@ const PORT = Number(process.env.PORT ?? 3000);
 
 const app = express();
 app.disable("x-powered-by");
-app.set("strict routing", true);
 
 app.use((req, res, next) => {
   console.log(req.method, req.url);
+  next();
+});
+
+// Trailing slashes are a 404 (no strict routing; one rule for app routes and routers)
+app.use((req, res, next) => {
+  if (req.path !== "/" && req.path.endsWith("/")) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
   next();
 });
 

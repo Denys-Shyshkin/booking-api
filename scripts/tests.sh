@@ -7,4 +7,5 @@ bash test-express.sh
 bash test-json.sh
 bash test-paths.sh
 bash test-routing.sh
-bash test-storage.sh"
+bash test-storage.sh
+bash test-trailing-slash.sh
