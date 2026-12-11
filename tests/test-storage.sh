@@ -2,9 +2,9 @@
 # Lesson 1.3, homework 2a + 2b: loading bookings at startup, saving them on POST.
 # Starts its own server for every case (port 3999, temp files only):
 # your dev server and data/bookings.json are never touched.
-# Usage: bash test-storage.sh   (run from the booking-api folder)
+# Usage: bash tests/test-storage.sh   (run from the booking-api folder)
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 PORT=3999
 BASE="http://localhost:$PORT"

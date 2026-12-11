@@ -6,9 +6,9 @@
 # every /services response is the same as before (lists, items, 404s, trailing slashes, extra segments, methods);
 # requests are still logged with the full path.
 # Starts its own server (port 3993, temp bookings file): your dev server and data/ are never touched.
-# Usage: bash test-services-router.sh   (run from the booking-api folder)
+# Usage: bash tests/test-services-router.sh   (run from the booking-api folder)
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 PORT=3993
 BASE="http://localhost:$PORT"

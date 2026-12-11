@@ -3,9 +3,9 @@
 # Checks: Express is installed and imported, no X-Powered-By header,
 # POST still works (readJsonBody reads the stream), graceful shutdown on SIGTERM and SIGINT.
 # Starts its own server (port 3998, temp bookings file): your dev server and data/ are never touched.
-# Usage: bash test-express.sh   (run from the booking-api folder)
+# Usage: bash tests/test-express.sh   (run from the booking-api folder)
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 PORT=3998
 BASE="http://localhost:$PORT"

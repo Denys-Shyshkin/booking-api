@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lesson 1.4, homework 2c: path parameter parsing for /services/:id and /bookings/:id.
 # Run before and after the refactor: every result must stay the same.
-# Usage: bash test-paths.sh                    (uses http://localhost:3000)
+# Usage: bash tests/test-paths.sh                    (uses http://localhost:3000)
 #        bash test-paths.sh http://localhost:4000
 
 BASE="${1:-http://localhost:3000}"

@@ -6,9 +6,9 @@
 # every /bookings response is the same as before (list, create with Location, read, 400/415, 404s,
 # trailing slashes, extra segments, wrong methods); requests are still logged with the full path.
 # Starts its own server (port 3992, temp bookings file): your dev server and data/ are never touched.
-# Usage: bash test-bookings-router.sh   (run from the booking-api folder)
+# Usage: bash tests/test-bookings-router.sh   (run from the booking-api folder)
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 PORT=3992
 BASE="http://localhost:$PORT"

@@ -4,9 +4,9 @@
 # is JSON sent by res.json: Content-Type with charset, Content-Length and an ETag;
 # Location and Connection: close are still set where they were.
 # Starts its own server (port 3995, temp files only): your dev server and data/ are never touched.
-# Usage: bash test-json.sh   (run from the booking-api folder)
+# Usage: bash tests/test-json.sh   (run from the booking-api folder)
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 PORT=3995
 BASE="http://localhost:$PORT"

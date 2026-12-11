@@ -6,9 +6,9 @@
 # get the JSON 404 (with or without a query string, for GET and POST); the same paths without the
 # slash still work; rejected requests are still logged (the logger runs first).
 # Starts its own server (port 3994, temp bookings file): your dev server and data/ are never touched.
-# Usage: bash test-trailing-slash.sh   (run from the booking-api folder)
+# Usage: bash tests/test-trailing-slash.sh   (run from the booking-api folder)
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 PORT=3994
 BASE="http://localhost:$PORT"

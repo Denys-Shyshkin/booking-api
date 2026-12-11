@@ -3,9 +3,9 @@
 # Checks: the router's promise goes to Express (no .catch in server.ts), a 4-parameter error
 # middleware exists, and an unexpected error (a failed file write) ends as the same JSON 500 as before.
 # Starts its own server (port 3997, temp files only): your dev server and data/ are never touched.
-# Usage: bash test-errors.sh   (run from the booking-api folder)
+# Usage: bash tests/test-errors.sh   (run from the booking-api folder)
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 PORT=3997
 BASE="http://localhost:$PORT"

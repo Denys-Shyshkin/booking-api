@@ -5,9 +5,9 @@
 # the logger middleware logs every request; unknown routes, wrong methods and trailing slashes get the JSON 404;
 # path params still work.
 # Starts its own server (port 3996, temp bookings file): your dev server and data/ are never touched.
-# Usage: bash test-routing.sh   (run from the booking-api folder)
+# Usage: bash tests/test-routing.sh   (run from the booking-api folder)
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 PORT=3996
 BASE="http://localhost:$PORT"

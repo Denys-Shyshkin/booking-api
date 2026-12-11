@@ -2,7 +2,7 @@
 # Lesson 1.2, homework 3d: full test of the bookings API.
 # Covers validation (3b), creation (3c) and reading (3d).
 # Works on a server that already has bookings in memory.
-# Usage: bash test-bookings.sh                 (uses http://localhost:3000)
+# Usage: bash tests/test-bookings.sh                 (uses http://localhost:3000)
 #        bash test-bookings.sh http://localhost:4000
 
 BASE="${1:-http://localhost:3000}"
