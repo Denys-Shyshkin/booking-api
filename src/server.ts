@@ -6,7 +6,7 @@ import express, {
   type Response,
 } from "express";
 import { getHealthHandler } from "./routes/health.js";
-import { getServiceHandler, getServicesHandler } from "./routes/services.js";
+import { servicesRouter } from "./routes/services.js";
 import {
   getBookingHandler,
   getBookingsHandler,
@@ -33,11 +33,11 @@ app.use((req, res, next) => {
 });
 
 app.get("/health", getHealthHandler);
-app.get("/services", getServicesHandler);
-app.get("/services/:id", getServiceHandler);
+
+app.use("/services", servicesRouter);
+
 app.get("/bookings", getBookingsHandler);
 app.get("/bookings/:id", getBookingHandler);
-
 app.post("/bookings", postBookingHandler);
 
 app.use((req, res) => {

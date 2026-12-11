@@ -9,3 +9,4 @@ bash test-paths.sh
 bash test-routing.sh
 bash test-storage.sh
 bash test-trailing-slash.sh
+bash test-services-router.sh

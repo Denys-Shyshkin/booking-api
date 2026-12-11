@@ -1,15 +1,17 @@
 import { getActiveServiceById, getActiveServices } from "../services.js";
-import type { Request, Response } from "express";
+import { type Request, type Response, Router } from "express";
 
-export function getServicesHandler(req: Request, res: Response): void {
+export const servicesRouter = Router();
+
+servicesRouter.get("/", getServicesHandler);
+servicesRouter.get("/:id", getServiceHandler);
+
+function getServicesHandler(req: Request, res: Response): void {
   const activeServices = getActiveServices();
   res.json(activeServices);
 }
 
-export function getServiceHandler(
-  req: Request<{ id: string }>,
-  res: Response,
-): void {
+function getServiceHandler(req: Request<{ id: string }>, res: Response): void {
   const service = getActiveServiceById(req.params.id);
 
   if (!service) {

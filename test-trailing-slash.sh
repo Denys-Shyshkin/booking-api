@@ -2,7 +2,7 @@
 # Lesson 2.2, homework 2a: trailing-slash policy.
 # Policy: any path that ends in "/" (except the root "/") gets the JSON 404, for every method,
 # checked by one app-level middleware instead of the "strict routing" setting.
-# Checks: server.ts no longer sets "strict routing"; trailing slashes on lists, items and /health
+# Checks: server.ts no longer sets "strict routing" (a comment that mentions it is fine); trailing slashes on lists, items and /health
 # get the JSON 404 (with or without a query string, for GET and POST); the same paths without the
 # slash still work; rejected requests are still logged (the logger runs first).
 # Starts its own server (port 3994, temp bookings file): your dev server and data/ are never touched.
@@ -66,8 +66,8 @@ check_404() {
 
 echo "--- Source"
 
-if grep -q "strict routing" src/server.ts; then
-  fail "#1 server.ts no longer sets \"strict routing\": still found"
+if grep -qE '(set|enable)\(\s*"strict routing"' src/server.ts; then
+  fail "#1 server.ts no longer sets \"strict routing\": found $(grep -E '(set|enable)\(\s*"strict routing"' src/server.ts)"
 else
   pass "#1 server.ts no longer sets \"strict routing\""
 fi
