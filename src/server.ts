@@ -10,6 +10,7 @@ import { servicesRouter } from "./routes/services.js";
 import { bookingsRouter } from "./routes/bookings.js";
 import { isBodyParserError } from "./guards.js";
 import { MAX_BODY_BYTES } from "./constants.js";
+import { HttpError } from "./http-error.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -45,6 +46,11 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
       res.set("Connection", "close");
     }
     res.status(err.status).json({ error: bodyErrorMessage(err.type) });
+    return;
+  }
+
+  if (err instanceof HttpError && err.status < 500) {
+    res.status(err.status).json({ error: err.message });
     return;
   }
 

@@ -1,7 +1,6 @@
-import { isCreateBookingInput, type Booking } from "../booking-model.js";
+import { isCreateBookingInput } from "../booking-model.js";
 import { findBooking, listBookings } from "../booking-storage.js";
 import { createBooking } from "../bookings.js";
-import { HttpError } from "../http-error.js";
 import express, { type Request, type Response, Router } from "express";
 import { requireJson } from "../require-json.js";
 import { MAX_BODY_BYTES } from "../constants.js";
@@ -44,17 +43,7 @@ async function postBookingHandler(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  let booking: Booking;
-  try {
-    booking = await createBooking(data);
-  } catch (err) {
-    if (err instanceof HttpError) {
-      res.status(err.status).json({ error: err.message });
-      return;
-    }
-
-    throw err;
-  }
+  const booking = await createBooking(data);
 
   res.setHeader("Location", `${req.baseUrl}/${booking.id}`);
   res.status(201).json(booking);
