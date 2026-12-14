@@ -4,12 +4,13 @@ import { findBooking, listBookings } from "../booking-storage.js";
 import { createBooking } from "../bookings.js";
 import { HttpError } from "../http-error.js";
 import { type Request, type Response, Router } from "express";
+import { requireJson } from "../require-json.js";
 
 export const bookingsRouter = Router();
 
 bookingsRouter.get("/", getBookingsHandler);
 bookingsRouter.get("/:id", getBookingHandler);
-bookingsRouter.post("/", postBookingHandler);
+bookingsRouter.post("/", requireJson, postBookingHandler);
 
 function getBookingsHandler(req: Request, res: Response): void {
   const bookings = listBookings();

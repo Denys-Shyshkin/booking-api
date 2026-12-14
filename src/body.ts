@@ -3,13 +3,6 @@ import { HttpError } from "./http-error.js";
 
 const MAX_BODY_BYTES = 100 * 1024; // 100 KB
 
-function isJsonContentType(header: string | undefined): boolean {
-  return (
-    header !== undefined &&
-    header.split(";")[0]?.trim().toLowerCase() === "application/json"
-  );
-}
-
 async function readBodyBuffer(req: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
   let totalBytes = 0;
@@ -34,10 +27,6 @@ async function readBodyBuffer(req: IncomingMessage): Promise<Buffer> {
 }
 
 export async function readJsonBody(req: IncomingMessage): Promise<unknown> {
-  if (!isJsonContentType(req.headers["content-type"])) {
-    throw new HttpError(415, "Content-Type must be application/json", true);
-  }
-
   const body = await readBodyBuffer(req);
 
   let data: unknown;
