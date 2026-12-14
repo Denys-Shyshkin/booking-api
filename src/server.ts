@@ -8,6 +8,8 @@ import express, {
 import { getHealthHandler } from "./routes/health.js";
 import { servicesRouter } from "./routes/services.js";
 import { bookingsRouter } from "./routes/bookings.js";
+import { isBodyParserError } from "./guards.js";
+import { MAX_BODY_BYTES } from "./constants.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -38,6 +40,14 @@ app.use((req, res) => {
 });
 
 app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+  if (isBodyParserError(err) && err.status < 500) {
+    if (err.type === "entity.too.large") {
+      res.set("Connection", "close");
+    }
+    res.status(err.status).json({ error: bodyErrorMessage(err.type) });
+    return;
+  }
+
   console.error("Failed request:", err);
 
   if (res.headersSent) {
@@ -47,6 +57,17 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
 
   res.status(500).json({ error: "Something went wrong" });
 });
+
+function bodyErrorMessage(type: string): string {
+  switch (type) {
+    case "entity.parse.failed":
+      return "Request body must be valid JSON";
+    case "entity.too.large":
+      return `Request body must be at most ${MAX_BODY_BYTES} bytes`;
+    default:
+      return "Invalid request body";
+  }
+}
 
 const server = createServer(app);
 

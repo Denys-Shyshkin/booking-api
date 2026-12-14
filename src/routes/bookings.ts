@@ -1,16 +1,21 @@
-import { readJsonBody } from "../body.js";
 import { isCreateBookingInput, type Booking } from "../booking-model.js";
 import { findBooking, listBookings } from "../booking-storage.js";
 import { createBooking } from "../bookings.js";
 import { HttpError } from "../http-error.js";
-import { type Request, type Response, Router } from "express";
+import express, { type Request, type Response, Router } from "express";
 import { requireJson } from "../require-json.js";
+import { MAX_BODY_BYTES } from "../constants.js";
 
 export const bookingsRouter = Router();
 
 bookingsRouter.get("/", getBookingsHandler);
 bookingsRouter.get("/:id", getBookingHandler);
-bookingsRouter.post("/", requireJson, postBookingHandler);
+bookingsRouter.post(
+  "/",
+  requireJson,
+  express.json({ limit: MAX_BODY_BYTES }),
+  postBookingHandler,
+);
 
 function getBookingsHandler(req: Request, res: Response): void {
   const bookings = listBookings();
@@ -29,21 +34,7 @@ function getBookingHandler(req: Request<{ id: string }>, res: Response): void {
 }
 
 async function postBookingHandler(req: Request, res: Response): Promise<void> {
-  let data: unknown;
-
-  try {
-    data = await readJsonBody(req);
-  } catch (err) {
-    if (err instanceof HttpError) {
-      if (err.closeConnection) {
-        res.setHeader("Connection", "close");
-      }
-      res.status(err.status).json({ error: err.message });
-      return;
-    }
-
-    throw err;
-  }
+  const data: unknown = req.body;
 
   if (!isCreateBookingInput(data)) {
     res.status(400).json({
