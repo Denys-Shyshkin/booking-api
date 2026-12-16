@@ -98,10 +98,11 @@ else
   fail "#2 @types/express in devDependencies: missing"
 fi
 
-if grep -Eq "from ['\"]express['\"]" src/server.ts; then
-  pass "#3 src/server.ts imports express"
+# Updated in Lesson 2.4 (homework 2b): the app is built in src/app.ts; server.ts only starts it.
+if grep -sEq "from ['\"]express['\"]" src/app.ts; then
+  pass "#3 src/app.ts imports express"
 else
-  fail "#3 src/server.ts imports express: no import found"
+  fail "#3 src/app.ts imports express: no import found"
 fi
 
 echo

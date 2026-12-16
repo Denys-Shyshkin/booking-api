@@ -80,16 +80,17 @@ SERVICE_NOT_FOUND='{"error":"Service not found"}'
 
 echo "--- Source"
 
-if grep -qE 'app\.(get|post|put|patch|delete)\("/services' src/server.ts; then
-  fail "#1 server.ts registers no /services routes itself: found $(grep -E 'app\.(get|post|put|patch|delete)\("/services' src/server.ts | tr -s ' ' | tr '\n' ' ')"
+# Updated in Lesson 2.4 (homework 2b): the app is built in src/app.ts; server.ts only starts it.
+if grep -sqE 'app\.(get|post|put|patch|delete)\("/services' src/app.ts; then
+  fail "#1 app.ts registers no /services routes itself: found $(grep -sE 'app\.(get|post|put|patch|delete)\("/services' src/app.ts | tr -s ' ' | tr '\n' ' ')"
 else
-  pass "#1 server.ts registers no /services routes itself"
+  pass "#1 app.ts registers no /services routes itself"
 fi
 
-if grep -qE 'app\.use\(\s*"/services"\s*,' src/server.ts; then
-  pass "#2 server.ts mounts a router with app.use(\"/services\", ...)"
+if grep -sqE 'app\.use\(\s*"/services"\s*,' src/app.ts; then
+  pass "#2 app.ts mounts a router with app.use(\"/services\", ...)"
 else
-  fail "#2 server.ts mounts a router with app.use(\"/services\", ...): not found"
+  fail "#2 app.ts mounts a router with app.use(\"/services\", ...): not found"
 fi
 
 if grep -qE 'Router\(' src/routes/services.ts; then

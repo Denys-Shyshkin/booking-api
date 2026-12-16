@@ -83,16 +83,17 @@ ROUTE_ON_BOOKINGS='\.(get|post|put|patch|delete)\(\s*["'"'"'`]/bookings'
 
 echo "--- Source"
 
-if grep -qE 'app\.(get|post|put|patch|delete)\("/bookings' src/server.ts; then
-  fail "#1 server.ts registers no /bookings routes itself: found $(grep -E 'app\.(get|post|put|patch|delete)\("/bookings' src/server.ts | tr -s ' ' | tr '\n' ' ')"
+# Updated in Lesson 2.4 (homework 2b): the app is built in src/app.ts; server.ts only starts it.
+if grep -sqE 'app\.(get|post|put|patch|delete)\("/bookings' src/app.ts; then
+  fail "#1 app.ts registers no /bookings routes itself: found $(grep -sE 'app\.(get|post|put|patch|delete)\("/bookings' src/app.ts | tr -s ' ' | tr '\n' ' ')"
 else
-  pass "#1 server.ts registers no /bookings routes itself"
+  pass "#1 app.ts registers no /bookings routes itself"
 fi
 
-if grep -qE 'app\.use\(\s*"/bookings"\s*,' src/server.ts; then
-  pass "#2 server.ts mounts a router with app.use(\"/bookings\", ...)"
+if grep -sqE 'app\.use\(\s*"/bookings"\s*,' src/app.ts; then
+  pass "#2 app.ts mounts a router with app.use(\"/bookings\", ...)"
 else
-  fail "#2 server.ts mounts a router with app.use(\"/bookings\", ...): not found"
+  fail "#2 app.ts mounts a router with app.use(\"/bookings\", ...): not found"
 fi
 
 if grep -qE 'Router\(' src/routes/bookings.ts; then

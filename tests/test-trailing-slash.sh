@@ -66,10 +66,11 @@ check_404() {
 
 echo "--- Source"
 
-if grep -qE '(set|enable)\(\s*"strict routing"' src/server.ts; then
-  fail "#1 server.ts no longer sets \"strict routing\": found $(grep -E '(set|enable)\(\s*"strict routing"' src/server.ts)"
+# Updated in Lesson 2.4 (homework 2b): the app may be built outside server.ts, so all of src/ is read.
+if grep -rqE '(set|enable)\(\s*"strict routing"' src; then
+  fail "#1 no \"strict routing\" setting in src/: found $(grep -rnE '(set|enable)\(\s*"strict routing"' src)"
 else
-  pass "#1 server.ts no longer sets \"strict routing\""
+  pass "#1 no \"strict routing\" setting in src/"
 fi
 
 echo

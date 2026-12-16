@@ -1,30 +1,10 @@
 import { createServer } from "node:http";
 import { loadBookings } from "./booking-storage.js";
-import express from "express";
-import { getHealthHandler } from "./routes/health.js";
-import { servicesRouter } from "./routes/services.js";
-import { bookingsRouter } from "./routes/bookings.js";
-import { logRequest } from "./middleware/logger.js";
-import { rejectTrailingSlash } from "./middleware/trailing-slash.js";
-import { notFound } from "./middleware/not-found.js";
-import { errorHandler } from "./middleware/error-handler.js";
+import { createApp } from "./app.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
-const app = express();
-app.disable("x-powered-by");
-
-app.use(logRequest);
-app.use(rejectTrailingSlash);
-
-app.get("/health", getHealthHandler);
-
-app.use("/services", servicesRouter);
-app.use("/bookings", bookingsRouter);
-
-app.use(notFound);
-
-app.use(errorHandler);
+const app = createApp();
 
 const server = createServer(app);
 
