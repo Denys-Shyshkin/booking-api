@@ -1,8 +1,8 @@
 import { getActiveServiceById } from "./services.js";
 import { randomUUID } from "node:crypto";
-import { HttpError } from "./http-error.js";
 import { type Booking, type CreateBookingInput } from "./booking-model.js";
 import { saveBooking } from "./booking-storage.js";
+import { BusinessRuleError } from "./business-rule-error.js";
 
 const MS_IN_MIN = 60_000;
 
@@ -11,13 +11,13 @@ export async function createBooking(
 ): Promise<Booking> {
   const service = getActiveServiceById(data.serviceId);
   if (!service) {
-    throw new HttpError(400, "Service doesn't exist");
+    throw new BusinessRuleError("Service doesn't exist");
   }
 
   const startTimeDate = new Date(data.startTime);
   const startTimeMs = startTimeDate.getTime();
   if (Date.now() >= startTimeMs) {
-    throw new HttpError(400, "Start time must be in the future");
+    throw new BusinessRuleError("Start time must be in the future");
   }
 
   const endTimeMs = startTimeMs + service.durationMinutes * MS_IN_MIN;

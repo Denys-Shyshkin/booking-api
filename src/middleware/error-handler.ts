@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
-import { HttpError } from "../http-error.js";
 import { bodyErrorMessage, isBodyParserError } from "./json-body.js";
+import { BusinessRuleError } from "../business-rule-error.js";
 
 export function errorHandler(
   err: unknown,
@@ -16,8 +16,8 @@ export function errorHandler(
     return;
   }
 
-  if (err instanceof HttpError && err.status < 500) {
-    res.status(err.status).json({ error: err.message });
+  if (err instanceof BusinessRuleError) {
+    res.status(400).json({ error: err.message });
     return;
   }
 
