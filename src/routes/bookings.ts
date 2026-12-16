@@ -1,20 +1,15 @@
 import { isCreateBookingInput } from "../booking-model.js";
 import { findBooking, listBookings } from "../booking-storage.js";
 import { createBooking } from "../bookings.js";
-import express, { type Request, type Response, Router } from "express";
-import { requireJson } from "../require-json.js";
-import { MAX_BODY_BYTES } from "../constants.js";
+import { type Request, type Response, Router } from "express";
+import { requireJson } from "../middleware/require-json.js";
+import { parseJsonBody } from "../middleware/json-body.js";
 
 export const bookingsRouter = Router();
 
 bookingsRouter.get("/", getBookingsHandler);
 bookingsRouter.get("/:id", getBookingHandler);
-bookingsRouter.post(
-  "/",
-  requireJson,
-  express.json({ limit: MAX_BODY_BYTES }),
-  postBookingHandler,
-);
+bookingsRouter.post("/", requireJson, parseJsonBody, postBookingHandler);
 
 function getBookingsHandler(req: Request, res: Response): void {
   const bookings = listBookings();

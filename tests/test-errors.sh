@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Lesson 2.1, homework 2b: Express error middleware replaces the safety net.
-# Checks: the router's promise goes to Express (no .catch in server.ts), a 4-parameter error
-# middleware exists, and an unexpected error (a failed file write) ends as the same JSON 500 as before.
+# Checks: the router's promise goes to Express (no .catch in the app files), a 4-parameter error
+# middleware exists (server.ts, app.ts or src/middleware/ since Lesson 2.4), and an unexpected
+# error (a failed file write) ends as the same JSON 500 as before.
 # Starts its own server (port 3997, temp files only): your dev server and data/ are never touched.
 # Usage: bash tests/test-errors.sh   (run from the booking-api folder)
 
@@ -52,21 +53,25 @@ post() {
   CTYPE=$(grep -i '^content-type:' "$TMP/headers" | cut -d' ' -f2- | tr -d '\r')
 }
 
-echo "--- server.ts"
+echo "--- App source"
 
+# Updated in Lesson 2.4 (homework 2a): the error middleware lives in src/middleware/, and the app
+# may be built outside server.ts (app.ts), so these checks read the app files and the middleware.
+# The storage's promise queue (.catch on its own chain) is not app code and isn't read here.
+APP_FILES=$(ls src/server.ts src/app.ts src/middleware/*.ts 2>/dev/null)
 # Joined into one line, so a signature that Prettier split over several lines still matches.
-SOURCE=$(tr '\n' ' ' < src/server.ts)
+SOURCE=$(cat $APP_FILES | tr '\n' ' ')
 
 if [[ "$SOURCE" == *".catch("* ]]; then
-  fail "#1 no .catch( in server.ts: the router's promise should go to Express"
+  fail "#1 no .catch( in the app or middleware: the router's promise should go to Express"
 else
-  pass "#1 no .catch( in server.ts: the router's promise goes to Express"
+  pass "#1 no .catch( in the app or middleware: the router's promise goes to Express"
 fi
 
 if echo "$SOURCE" | grep -Eq '\(\s*_?err[a-zA-Z]*\s*(:[^,]*)?,\s*_?req[a-zA-Z]*\s*(:[^,]*)?,\s*_?res[a-zA-Z]*\s*(:[^,]*)?,\s*_?next'; then
-  pass "#2 server.ts has an error middleware with 4 parameters (err, req, res, next)"
+  pass "#2 an error middleware with 4 parameters (err, req, res, next) exists"
 else
-  fail "#2 server.ts has an error middleware with 4 parameters (err, req, res, next): not found"
+  fail "#2 an error middleware with 4 parameters (err, req, res, next) exists: not found"
 fi
 
 echo
