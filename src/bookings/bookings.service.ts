@@ -1,8 +1,8 @@
-import { getActiveServiceById } from "./services.js";
+import { getActiveServiceById } from "../services/services.repository.js";
 import { randomUUID } from "node:crypto";
-import { type Booking, type CreateBookingInput } from "./booking-model.js";
-import { saveBooking } from "./booking-storage.js";
-import { BusinessRuleError } from "./business-rule-error.js";
+import { type Booking, type CreateBookingInput } from "./bookings.model.js";
+import { saveBooking } from "./bookings.repository.js";
+import { BusinessRuleError } from "../shared/business-rule-error.js";
 
 const MS_IN_MIN = 60_000;
 

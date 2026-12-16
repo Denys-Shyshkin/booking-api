@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { bodyErrorMessage, isBodyParserError } from "./json-body.js";
-import { BusinessRuleError } from "../business-rule-error.js";
+import { BusinessRuleError } from "../shared/business-rule-error.js";
 
 export function errorHandler(
   err: unknown,

@@ -1,6 +1,6 @@
-import { isCreateBookingInput } from "../booking-model.js";
-import { findBooking, listBookings } from "../booking-storage.js";
-import { createBooking } from "../bookings.js";
+import { isCreateBookingInput } from "./bookings.model.js";
+import { findBooking, listBookings } from "./bookings.repository.js";
+import { createBooking } from "./bookings.service.js";
 import { type Request, type Response, Router } from "express";
 import { requireJson } from "../middleware/require-json.js";
 import { parseJsonBody } from "../middleware/json-body.js";

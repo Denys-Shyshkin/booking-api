@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lesson 2.4, homework 2c: src/config.ts reads PORT and BOOKINGS_FILE once, validates them and
 # exports a typed config; nothing else in src/ reads process.env.
-# Checks: config.ts exists and is the only reader of process.env; server.ts and booking-storage.ts
+# Checks: config.ts exists and is the only reader of process.env; server.ts and the bookings repository
 # use it; valid values work (the port the server listens on, the file bookings are saved to);
 # bad values stop the start: the process exits with an error that names the variable, without
 # "Listening" and without a socket file named after the bad PORT.
@@ -89,10 +89,12 @@ fi
 ENV_FILES=$(grep -rlE 'process\.env' src | tr '\n' ' ' | sed 's/ *$//')
 check "#2 process.env is read only in src/config.ts" "$ENV_FILES" "src/config.ts"
 
-if grep -qE 'from "\./config\.js"' src/server.ts && grep -qE 'from "\./config\.js"' src/booking-storage.ts; then
-  pass "#3 server.ts and booking-storage.ts import the config"
+# Updated in Lesson 2.4 (homework 2e): booking-storage.ts is now src/bookings/bookings.repository.ts.
+REPO_FILE="src/bookings/bookings.repository.ts"
+if grep -qE 'from "\./config\.js"' src/server.ts && grep -sqE 'from "\.\./config\.js"' "$REPO_FILE"; then
+  pass "#3 server.ts and $REPO_FILE import the config"
 else
-  fail "#3 server.ts and booking-storage.ts import the config: an import from \"./config.js\" is missing"
+  fail "#3 server.ts and $REPO_FILE import the config: an import of config.js is missing"
 fi
 
 echo

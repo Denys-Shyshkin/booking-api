@@ -1,8 +1,8 @@
 import { dirname } from "node:path";
-import { isBooking, type Booking } from "./booking-model.js";
+import { isBooking, type Booking } from "./bookings.model.js";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { isArray } from "./guards.js";
-import { config } from "./config.js";
+import { isArray } from "../shared/guards.js";
+import { config } from "../config.js";
 
 const TEMP_BOOKINGS_FILE = `${config.bookingsFile}.tmp`;
 const BOOKINGS_FOLDER = dirname(config.bookingsFile);

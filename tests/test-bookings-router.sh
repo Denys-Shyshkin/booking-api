@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lesson 2.2, homework 2c: /bookings routes move into an express.Router mounted at /bookings.
 # Checks: server.ts registers no /bookings routes itself and mounts a router at /bookings;
-# src/routes/bookings.ts creates the router, its paths don't repeat "/bookings", and it has no strict option
+# src/bookings/bookings.router.ts (src/routes/bookings.ts before Lesson 2.4) creates the router, its paths don't repeat "/bookings", and it has no strict option
 # (trailing slashes are handled by the app-level middleware from 2a);
 # every /bookings response is the same as before (list, create with Location, read, 400/415, 404s,
 # trailing slashes, extra segments, wrong methods); requests are still logged with the full path.
@@ -96,20 +96,22 @@ else
   fail "#2 app.ts mounts a router with app.use(\"/bookings\", ...): not found"
 fi
 
-if grep -qE 'Router\(' src/routes/bookings.ts; then
-  pass "#3 src/routes/bookings.ts creates a router"
+# Updated in Lesson 2.4 (homework 2e): feature folders; the router lives in src/bookings/bookings.router.ts.
+ROUTER_FILE="src/bookings/bookings.router.ts"
+if grep -sqE 'Router\(' $ROUTER_FILE; then
+  pass "#3 $ROUTER_FILE creates a router"
 else
-  fail "#3 src/routes/bookings.ts creates a router: no Router( found"
+  fail "#3 $ROUTER_FILE creates a router: no Router( found"
 fi
 
-if grep -qE "$ROUTE_ON_BOOKINGS" src/routes/bookings.ts; then
-  fail "#4 router paths don't repeat the mount path: found $(grep -E "$ROUTE_ON_BOOKINGS" src/routes/bookings.ts | tr -s ' ' | tr '\n' ' ')"
+if grep -sqE "$ROUTE_ON_BOOKINGS" $ROUTER_FILE; then
+  fail "#4 router paths don't repeat the mount path: found $(grep -E "$ROUTE_ON_BOOKINGS" $ROUTER_FILE | tr -s ' ' | tr '\n' ' ')"
 else
   pass "#4 router paths don't repeat the mount path"
 fi
 
-if grep -qE 'strict\s*:' src/routes/bookings.ts; then
-  fail "#5 no strict option in the router (the 2a middleware handles trailing slashes): found $(grep -E 'strict\s*:' src/routes/bookings.ts)"
+if grep -sqE 'strict\s*:' $ROUTER_FILE; then
+  fail "#5 no strict option in the router (the 2a middleware handles trailing slashes): found $(grep -E 'strict\s*:' $ROUTER_FILE)"
 else
   pass "#5 no strict option in the router"
 fi

@@ -1,4 +1,4 @@
-import { isNonEmptyString } from "./guards.js";
+import { isNonEmptyString } from "../shared/guards.js";
 
 const BOOKING_STATUSES = [
   "pending",

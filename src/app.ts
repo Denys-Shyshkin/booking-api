@@ -1,9 +1,9 @@
 import express, { type Express } from "express";
 import { logRequest } from "./middleware/logger.js";
 import { rejectTrailingSlash } from "./middleware/trailing-slash.js";
-import { getHealthHandler } from "./routes/health.js";
-import { servicesRouter } from "./routes/services.js";
-import { bookingsRouter } from "./routes/bookings.js";
+import { healthRouter } from "./health/health.router.js";
+import { servicesRouter } from "./services/services.router.js";
+import { bookingsRouter } from "./bookings/bookings.router.js";
 import { notFound } from "./middleware/not-found.js";
 import { errorHandler } from "./middleware/error-handler.js";
 
@@ -15,7 +15,7 @@ export function createApp(): Express {
   app.use(logRequest);
   app.use(rejectTrailingSlash);
 
-  app.get("/health", getHealthHandler);
+  app.use("/health", healthRouter);
 
   app.use("/services", servicesRouter);
   app.use("/bookings", bookingsRouter);

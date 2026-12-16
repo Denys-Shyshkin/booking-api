@@ -52,7 +52,9 @@ post() {
   CTYPE=$(grep -i '^content-type:' "$TMP/headers" | cut -d' ' -f2- | tr -d '\r')
 }
 
-RULE_FILE="src/business-rule-error.ts"
+# Updated in Lesson 2.4 (homework 2e): feature folders.
+RULE_FILE="src/shared/business-rule-error.ts"
+SERVICE_FILE="src/bookings/bookings.service.ts"
 
 echo "--- Source"
 
@@ -80,13 +82,14 @@ else
   fail "#4 BusinessRuleError has no HTTP status: $RULE_FILE is missing or mentions status"
 fi
 
-RULE_THROWS=$(grep -cE 'new BusinessRuleError\(' src/bookings.ts)
+RULE_THROWS=$(grep -scE 'new BusinessRuleError\(' "$SERVICE_FILE")
+RULE_THROWS=${RULE_THROWS:-0}
 check "#5 createBooking throws BusinessRuleError for both rules" "$RULE_THROWS" "2"
 
-if grep -qE '\b(400|404|409|422)\b' src/bookings.ts; then
-  fail "#6 bookings.ts names no HTTP status code: found $(grep -nE '\b(400|404|409|422)\b' src/bookings.ts | tr -s ' ')"
+if grep -sqE '\b(400|404|409|422)\b' "$SERVICE_FILE"; then
+  fail "#6 the bookings service names no HTTP status code: found $(grep -nE '\b(400|404|409|422)\b' "$SERVICE_FILE" | tr -s ' ')"
 else
-  pass "#6 bookings.ts names no HTTP status code"
+  pass "#6 the bookings service names no HTTP status code"
 fi
 
 if grep -sqE 'instanceof[[:space:]]+BusinessRuleError' src/middleware/error-handler.ts; then
@@ -152,7 +155,7 @@ echo
 echo "--- The service without HTTP"
 
 cat > "$TMP/call-service.mts" <<EOF
-import { createBooking } from "$PWD/src/bookings.ts";
+import { createBooking } from "$PWD/$SERVICE_FILE";
 import { BusinessRuleError } from "$PWD/$RULE_FILE";
 
 try {

@@ -94,12 +94,13 @@ fi
 
 # Updated in Lesson 2.2 (homework 2c): resources are routers; only /health is registered on the app.
 # Updated in Lesson 2.4 (homework 2b): the app is built in src/app.ts; server.ts only starts it.
-if grep -sqE 'app\.get\(\s*"/health"' src/app.ts &&
+# Updated in Lesson 2.4 (homework 2e): /health may also be a router mounted with app.use("/health", ...).
+if grep -sqE 'app\.(get|use)\(\s*"/health"' src/app.ts &&
   grep -sqE 'app\.use\(\s*"/services"\s*,' src/app.ts &&
   grep -sqE 'app\.use\(\s*"/bookings"\s*,' src/app.ts; then
-  pass "#5 app.ts registers /health with app.get and mounts routers at /services and /bookings"
+  pass "#5 app.ts registers /health and mounts routers at /services and /bookings"
 else
-  fail "#5 app.ts registers /health with app.get and mounts routers at /services and /bookings: not found"
+  fail "#5 app.ts registers /health and mounts routers at /services and /bookings: not found"
 fi
 
 echo

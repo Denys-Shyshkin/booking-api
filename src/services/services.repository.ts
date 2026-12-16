@@ -1,12 +1,6 @@
-export type Service = {
-  id: string;
-  name: string;
-  durationMinutes: number;
-  price: number;
-  active: boolean;
-};
+import type { Service } from "./services.model.js";
 
-export const services: readonly Service[] = [
+const services: readonly Service[] = [
   {
     id: "s1",
     name: "Haircut",

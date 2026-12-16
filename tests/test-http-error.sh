@@ -54,10 +54,11 @@ post() {
 
 echo "--- Source"
 
-if grep -rqE 'instanceof[[:space:]]+HttpError' src/routes; then
-  fail "#1 no handler in src/routes catches HttpError: found $(grep -rnE 'instanceof[[:space:]]+HttpError' src/routes | tr -s ' ' | tr '\n' ' ')"
+# Updated in Lesson 2.4 (homework 2e): src/routes/ is gone (feature folders), so all of src/ is read.
+if grep -rqE 'instanceof[[:space:]]+HttpError' src --exclude-dir=middleware; then
+  fail "#1 no handler catches HttpError: found $(grep -rnE 'instanceof[[:space:]]+HttpError' src --exclude-dir=middleware | tr -s ' ' | tr '\n' ' ')"
 else
-  pass "#1 no handler in src/routes catches HttpError"
+  pass "#1 no handler catches HttpError"
 fi
 
 if grep -rqE '\bcloseConnection\b' src; then

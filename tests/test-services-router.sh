@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lesson 2.2, homework 2b: /services routes move into an express.Router mounted at /services.
 # Checks: server.ts registers no /services routes itself and mounts a router at /services;
-# src/routes/services.ts creates the router, its paths don't repeat "/services", and it has no strict option
+# src/services/services.router.ts (src/routes/services.ts before Lesson 2.4) creates the router, its paths don't repeat "/services", and it has no strict option
 # (trailing slashes are handled by the app-level middleware from 2a);
 # every /services response is the same as before (lists, items, 404s, trailing slashes, extra segments, methods);
 # requests are still logged with the full path.
@@ -93,20 +93,22 @@ else
   fail "#2 app.ts mounts a router with app.use(\"/services\", ...): not found"
 fi
 
-if grep -qE 'Router\(' src/routes/services.ts; then
-  pass "#3 src/routes/services.ts creates a router"
+# Updated in Lesson 2.4 (homework 2e): feature folders; the router lives in src/services/services.router.ts.
+ROUTER_FILE="src/services/services.router.ts"
+if grep -sqE 'Router\(' $ROUTER_FILE; then
+  pass "#3 $ROUTER_FILE creates a router"
 else
-  fail "#3 src/routes/services.ts creates a router: no Router( found"
+  fail "#3 $ROUTER_FILE creates a router: no Router( found"
 fi
 
-if grep -q '"/services' src/routes/services.ts; then
-  fail "#4 router paths don't repeat the mount path: \"/services found in src/routes/services.ts"
+if grep -sq '"/services' $ROUTER_FILE; then
+  fail "#4 router paths don't repeat the mount path: \"/services found in $ROUTER_FILE"
 else
   pass "#4 router paths don't repeat the mount path"
 fi
 
-if grep -qE 'strict\s*:' src/routes/services.ts; then
-  fail "#5 no strict option in the router (the 2a middleware handles trailing slashes): found $(grep -E 'strict\s*:' src/routes/services.ts)"
+if grep -sqE 'strict\s*:' $ROUTER_FILE; then
+  fail "#5 no strict option in the router (the 2a middleware handles trailing slashes): found $(grep -E 'strict\s*:' $ROUTER_FILE)"
 else
   pass "#5 no strict option in the router"
 fi

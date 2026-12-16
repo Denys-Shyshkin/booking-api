@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { loadBookings } from "./booking-storage.js";
+import { loadBookings } from "./bookings/bookings.repository.js";
 import { createApp } from "./app.js";
 import { config } from "./config.js";
 

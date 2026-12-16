@@ -100,7 +100,7 @@ check "#7 express.json( is called only in $MW/json-body.ts" "$FILES_WITH_PARSER"
 
 if grep -qE 'function isBodyParserError' "$MW/json-body.ts" 2>/dev/null &&
   grep -qE 'function bodyErrorMessage' "$MW/json-body.ts" 2>/dev/null &&
-  ! grep -rqE '\bisBodyParserError\b' src/guards.ts; then
+  ! grep -rqE '\bisBodyParserError\b' src/shared/guards.ts src/guards.ts 2>/dev/null; then
   pass "#8 isBodyParserError and bodyErrorMessage are declared in $MW/json-body.ts (not in guards.ts)"
 else
   fail "#8 isBodyParserError and bodyErrorMessage are declared in $MW/json-body.ts (not in guards.ts)"
