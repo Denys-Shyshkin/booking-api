@@ -2,17 +2,17 @@ import { dirname } from "node:path";
 import { isBooking, type Booking } from "./booking-model.js";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { isArray } from "./guards.js";
+import { config } from "./config.js";
 
-const BOOKINGS_FILE = process.env.BOOKINGS_FILE ?? "data/bookings.json";
-const TEMP_BOOKINGS_FILE = `${BOOKINGS_FILE}.tmp`;
-const BOOKINGS_FOLDER = dirname(BOOKINGS_FILE);
+const TEMP_BOOKINGS_FILE = `${config.bookingsFile}.tmp`;
+const BOOKINGS_FOLDER = dirname(config.bookingsFile);
 
 const bookings: Booking[] = [];
 
 async function addBooking(booking: Booking): Promise<void> {
   await mkdir(BOOKINGS_FOLDER, { recursive: true });
   await writeFile(TEMP_BOOKINGS_FILE, JSON.stringify([...bookings, booking]));
-  await rename(TEMP_BOOKINGS_FILE, BOOKINGS_FILE);
+  await rename(TEMP_BOOKINGS_FILE, config.bookingsFile);
   bookings.push(booking);
 }
 
@@ -35,10 +35,10 @@ export function findBooking(bookingId: string): Booking | undefined {
 export async function loadBookings(): Promise<void> {
   let bookingsText: string;
   try {
-    bookingsText = await readFile(BOOKINGS_FILE, "utf8");
+    bookingsText = await readFile(config.bookingsFile, "utf8");
   } catch (err) {
     if (err instanceof Error && "code" in err && err.code === "ENOENT") {
-      console.log(`No bookings yet in ${BOOKINGS_FILE}`);
+      console.log(`No bookings yet in ${config.bookingsFile}`);
       return;
     }
 
@@ -49,20 +49,24 @@ export async function loadBookings(): Promise<void> {
   try {
     result = JSON.parse(bookingsText);
   } catch {
-    throw new Error(`The content is not a valid JSON in ${BOOKINGS_FILE}`);
+    throw new Error(
+      `The content is not a valid JSON in ${config.bookingsFile}`,
+    );
   }
 
   if (!isArray(result)) {
-    throw new Error(`The content is not an array in ${BOOKINGS_FILE}`);
+    throw new Error(`The content is not an array in ${config.bookingsFile}`);
   }
 
   if (!result.every(isBooking)) {
     throw new Error(
-      `The content is not an array of valid bookings in ${BOOKINGS_FILE}`,
+      `The content is not an array of valid bookings in ${config.bookingsFile}`,
     );
   }
 
   bookings.push(...result);
 
-  console.log(`${result.length} bookings were loaded from ${BOOKINGS_FILE}`);
+  console.log(
+    `${result.length} bookings were loaded from ${config.bookingsFile}`,
+  );
 }

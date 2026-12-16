@@ -1,8 +1,7 @@
 import { createServer } from "node:http";
 import { loadBookings } from "./booking-storage.js";
 import { createApp } from "./app.js";
-
-const PORT = Number(process.env.PORT ?? 3000);
+import { config } from "./config.js";
 
 const app = createApp();
 
@@ -15,7 +14,9 @@ try {
   process.exit(1);
 }
 
-server.listen(PORT, () => console.log(`Listening on http://localhost:${PORT}`));
+server.listen(config.port, () =>
+  console.log(`Listening on http://localhost:${config.port}`),
+);
 
 function shutdown(signal: string): void {
   console.log(`${signal} received, closing server...`);
