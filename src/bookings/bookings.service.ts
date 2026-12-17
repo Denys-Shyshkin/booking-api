@@ -1,8 +1,12 @@
-import { getActiveServiceById } from "../services/services.repository.js";
 import { randomUUID } from "node:crypto";
 import { type Booking, type CreateBookingInput } from "./bookings.model.js";
-import { saveBooking } from "./bookings.repository.js";
+import {
+  findBookingById,
+  findAllBookings,
+  saveBooking,
+} from "./bookings.repository.js";
 import { BusinessRuleError } from "../shared/business-rule-error.js";
+import { getActiveServiceById } from "../services/services.service.js";
 
 const MS_IN_MIN = 60_000;
 
@@ -34,4 +38,12 @@ export async function createBooking(
   await saveBooking(booking);
 
   return booking;
+}
+
+export function getAllBookings(): Booking[] {
+  return findAllBookings();
+}
+
+export function getBookingById(bookingId: string): Booking | undefined {
+  return findBookingById(bookingId);
 }

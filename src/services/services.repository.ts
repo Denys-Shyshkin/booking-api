@@ -31,10 +31,10 @@ const services: readonly Service[] = [
   },
 ];
 
-export function getActiveServices(): Service[] {
-  return services.filter((s) => s.active);
+export function findAllServices(): Service[] {
+  return [...services];
 }
 
-export function getActiveServiceById(serviceId: string): Service | undefined {
-  return services.find((s) => s.active && s.id === serviceId);
+export function findServiceById(serviceId: string): Service | undefined {
+  return services.find((s) => s.id === serviceId);
 }

@@ -1,6 +1,9 @@
 import { isCreateBookingInput } from "./bookings.model.js";
-import { findBooking, listBookings } from "./bookings.repository.js";
-import { createBooking } from "./bookings.service.js";
+import {
+  createBooking,
+  getBookingById,
+  getAllBookings,
+} from "./bookings.service.js";
 import { type Request, type Response, Router } from "express";
 import { requireJson } from "../middleware/require-json.js";
 import { parseJsonBody } from "../middleware/json-body.js";
@@ -12,12 +15,12 @@ bookingsRouter.get("/:id", getBookingHandler);
 bookingsRouter.post("/", requireJson, parseJsonBody, postBookingHandler);
 
 function getBookingsHandler(req: Request, res: Response): void {
-  const bookings = listBookings();
+  const bookings = getAllBookings();
   res.json(bookings);
 }
 
 function getBookingHandler(req: Request<{ id: string }>, res: Response): void {
-  const booking = findBooking(req.params.id);
+  const booking = getBookingById(req.params.id);
 
   if (!booking) {
     res.status(404).json({ error: "Booking not found" });

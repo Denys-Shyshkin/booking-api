@@ -1,8 +1,5 @@
-import {
-  getActiveServiceById,
-  getActiveServices,
-} from "./services.repository.js";
 import { type Request, type Response, Router } from "express";
+import { getActiveServiceById, getActiveServices } from "./services.service.js";
 
 export const servicesRouter = Router();
 

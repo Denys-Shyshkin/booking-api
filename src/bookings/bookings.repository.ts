@@ -24,11 +24,11 @@ export function saveBooking(booking: Booking): Promise<void> {
   return run;
 }
 
-export function listBookings(): Booking[] {
+export function findAllBookings(): Booking[] {
   return [...bookings];
 }
 
-export function findBooking(bookingId: string): Booking | undefined {
+export function findBookingById(bookingId: string): Booking | undefined {
   return bookings.find((b) => b.id === bookingId);
 }
 
