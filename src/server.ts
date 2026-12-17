@@ -2,8 +2,9 @@ import { createServer } from "node:http";
 import { loadBookings } from "./bookings/bookings.repository.js";
 import { createApp } from "./app.js";
 import { config } from "./config.js";
+import * as bookingsService from "./bookings/bookings.service.js";
 
-const app = createApp();
+const app = createApp({ bookingsService });
 
 const server = createServer(app);
 

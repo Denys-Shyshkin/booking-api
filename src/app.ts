@@ -3,11 +3,16 @@ import { logRequest } from "./middleware/logger.js";
 import { rejectTrailingSlash } from "./middleware/trailing-slash.js";
 import { healthRouter } from "./health/health.router.js";
 import { servicesRouter } from "./services/services.router.js";
-import { bookingsRouter } from "./bookings/bookings.router.js";
+import { createBookingsRouter } from "./bookings/bookings.router.js";
 import { notFound } from "./middleware/not-found.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import type { BookingsService } from "./bookings/bookings.service.js";
 
-export function createApp(): Express {
+type AppDependencies = {
+  bookingsService: BookingsService;
+};
+
+export function createApp({ bookingsService }: AppDependencies): Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -18,7 +23,7 @@ export function createApp(): Express {
   app.use("/health", healthRouter);
 
   app.use("/services", servicesRouter);
-  app.use("/bookings", bookingsRouter);
+  app.use("/bookings", createBookingsRouter(bookingsService));
 
   app.use(notFound);
 

@@ -1,48 +1,54 @@
 import { isCreateBookingInput } from "./bookings.model.js";
-import {
-  createBooking,
-  getBookingById,
-  getAllBookings,
-} from "./bookings.service.js";
+import type { BookingsService } from "./bookings.service.js";
 import { type Request, type Response, Router } from "express";
 import { requireJson } from "../middleware/require-json.js";
 import { parseJsonBody } from "../middleware/json-body.js";
 
-export const bookingsRouter = Router();
+export function createBookingsRouter(bookingsService: BookingsService): Router {
+  const bookingsRouter = Router();
 
-bookingsRouter.get("/", getBookingsHandler);
-bookingsRouter.get("/:id", getBookingHandler);
-bookingsRouter.post("/", requireJson, parseJsonBody, postBookingHandler);
+  bookingsRouter.get("/", getBookingsHandler);
+  bookingsRouter.get("/:id", getBookingHandler);
+  bookingsRouter.post("/", requireJson, parseJsonBody, postBookingHandler);
 
-function getBookingsHandler(req: Request, res: Response): void {
-  const bookings = getAllBookings();
-  res.json(bookings);
-}
-
-function getBookingHandler(req: Request<{ id: string }>, res: Response): void {
-  const booking = getBookingById(req.params.id);
-
-  if (!booking) {
-    res.status(404).json({ error: "Booking not found" });
-    return;
+  function getBookingsHandler(req: Request, res: Response): void {
+    const bookings = bookingsService.getAllBookings();
+    res.json(bookings);
   }
 
-  res.json(booking);
-}
+  function getBookingHandler(
+    req: Request<{ id: string }>,
+    res: Response,
+  ): void {
+    const booking = bookingsService.getBookingById(req.params.id);
 
-async function postBookingHandler(req: Request, res: Response): Promise<void> {
-  const data: unknown = req.body;
+    if (!booking) {
+      res.status(404).json({ error: "Booking not found" });
+      return;
+    }
 
-  if (!isCreateBookingInput(data)) {
-    res.status(400).json({
-      error:
-        "Body must be { serviceId: non-empty string, clientName: non-empty string (max 100), startTime: UTC ISO string ending in Z, e.g. 2027-01-15T10:00:00Z }",
-    });
-    return;
+    res.json(booking);
   }
 
-  const booking = await createBooking(data);
+  async function postBookingHandler(
+    req: Request,
+    res: Response,
+  ): Promise<void> {
+    const data: unknown = req.body;
 
-  res.setHeader("Location", `${req.baseUrl}/${booking.id}`);
-  res.status(201).json(booking);
+    if (!isCreateBookingInput(data)) {
+      res.status(400).json({
+        error:
+          "Body must be { serviceId: non-empty string, clientName: non-empty string (max 100), startTime: UTC ISO string ending in Z, e.g. 2027-01-15T10:00:00Z }",
+      });
+      return;
+    }
+
+    const booking = await bookingsService.createBooking(data);
+
+    res.setHeader("Location", `${req.baseUrl}/${booking.id}`);
+    res.status(201).json(booking);
+  }
+
+  return bookingsRouter;
 }

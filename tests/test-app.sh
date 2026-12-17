@@ -53,6 +53,9 @@ run_script() {
 }
 
 APP_FILE="$PWD/src/app.ts"
+# Updated in Lesson 2.4 (homework 2g): createApp() takes the bookings service; the scripts pass
+# the service module itself (its exported functions match the BookingsService type).
+SERVICE_FILE="$PWD/src/bookings/bookings.service.ts"
 
 echo "--- Source"
 
@@ -85,9 +88,10 @@ echo "--- Importing app.ts starts nothing"
 
 cat > "$TMP/import-only.mts" <<EOF
 import { createApp } from "$APP_FILE";
+import * as bookingsService from "$SERVICE_FILE";
 
-const first = createApp();
-const second = createApp();
+const first = createApp({ bookingsService });
+const second = createApp({ bookingsService });
 console.log("type:", typeof first);
 console.log("new app per call:", first !== second);
 console.log("script done");
@@ -118,8 +122,9 @@ cat > "$TMP/port-zero.mts" <<EOF
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { createApp } from "$APP_FILE";
+import * as bookingsService from "$SERVICE_FILE";
 
-const server = createServer(createApp());
+const server = createServer(createApp({ bookingsService }));
 server.listen(0);
 await once(server, "listening");
 

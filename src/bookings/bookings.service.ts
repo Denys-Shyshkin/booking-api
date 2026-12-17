@@ -10,6 +10,12 @@ import { getActiveServiceById } from "../services/services.service.js";
 
 const MS_IN_MIN = 60_000;
 
+export type BookingsService = {
+  createBooking: (data: CreateBookingInput) => Promise<Booking>;
+  getAllBookings: () => Booking[];
+  getBookingById: (bookingId: string) => Booking | undefined;
+};
+
 export async function createBooking(
   data: CreateBookingInput,
 ): Promise<Booking> {
