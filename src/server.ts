@@ -1,15 +1,17 @@
 import { createServer } from "node:http";
-import { loadBookings } from "./bookings/bookings.repository.js";
+import { createBookingsRepository } from "./bookings/bookings.repository.js";
 import { createApp } from "./app.js";
 import { config } from "./config.js";
-import * as bookingsService from "./bookings/bookings.service.js";
+import { createBookingsService } from "./bookings/bookings.service.js";
+
+const bookingsRepository = createBookingsRepository(config.bookingsFile);
+const bookingsService = createBookingsService(bookingsRepository);
 
 const app = createApp({ bookingsService });
-
 const server = createServer(app);
 
 try {
-  await loadBookings();
+  await bookingsRepository.loadBookings();
 } catch (err) {
   console.error("Failed to load bookings:", err);
   process.exit(1);

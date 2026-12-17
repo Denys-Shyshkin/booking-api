@@ -53,8 +53,9 @@ run_script() {
 }
 
 APP_FILE="$PWD/src/app.ts"
-# Updated in Lesson 2.4 (homework 2g): createApp() takes the bookings service; the scripts pass
-# the service module itself (its exported functions match the BookingsService type).
+# Updated in Lesson 2.4 (homework 2g, 2h): createApp() takes the bookings service; the scripts build
+# it the way server.ts does (a repository on a temp file, then the service on top).
+REPO_FILE="$PWD/src/bookings/bookings.repository.ts"
 SERVICE_FILE="$PWD/src/bookings/bookings.service.ts"
 
 echo "--- Source"
@@ -88,7 +89,12 @@ echo "--- Importing app.ts starts nothing"
 
 cat > "$TMP/import-only.mts" <<EOF
 import { createApp } from "$APP_FILE";
-import * as bookingsService from "$SERVICE_FILE";
+import { createBookingsRepository } from "$REPO_FILE";
+import { createBookingsService } from "$SERVICE_FILE";
+
+const bookingsService = createBookingsService(
+  createBookingsRepository("$TMP/bookings.json"),
+);
 
 const first = createApp({ bookingsService });
 const second = createApp({ bookingsService });
@@ -122,7 +128,12 @@ cat > "$TMP/port-zero.mts" <<EOF
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { createApp } from "$APP_FILE";
-import * as bookingsService from "$SERVICE_FILE";
+import { createBookingsRepository } from "$REPO_FILE";
+import { createBookingsService } from "$SERVICE_FILE";
+
+const bookingsService = createBookingsService(
+  createBookingsRepository("$TMP/bookings.json"),
+);
 
 const server = createServer(createApp({ bookingsService }));
 server.listen(0);

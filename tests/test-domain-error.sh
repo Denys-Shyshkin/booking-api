@@ -155,11 +155,17 @@ echo
 echo "--- The service without HTTP"
 
 cat > "$TMP/call-service.mts" <<EOF
-import { createBooking } from "$PWD/$SERVICE_FILE";
+import { createBookingsRepository } from "$PWD/src/bookings/bookings.repository.ts";
+import { createBookingsService } from "$PWD/$SERVICE_FILE";
 import { BusinessRuleError } from "$PWD/$RULE_FILE";
 
+// Updated in Lesson 2.4 (homework 2h): the service is built from a repository, as in server.ts.
+const bookingsService = createBookingsService(
+  createBookingsRepository("$TMP/script/bookings.json"),
+);
+
 try {
-  await createBooking({
+  await bookingsService.createBooking({
     serviceId: "s99",
     clientName: "Script Test",
     startTime: "2099-10-01T10:00:00Z",
