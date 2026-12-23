@@ -49,9 +49,10 @@ reset() {
   "${PSQL[@]}" -d "$TEST_DB" -f "$SCHEMA" -f "$SEED" > "$TMP/reset.out" 2>&1
 }
 
-# run_queries: runs db/queries.sql and prints its rows on one line, separated by spaces.
+# run_queries: runs db/queries.sql and prints the service rows (they start with s1, s2, ...) on one
+# line, separated by spaces. The booking queries are checked by test-bookings-queries.sh.
 run_queries() {
-  "${PSQL[@]}" -d "$TEST_DB" -f "$QUERIES" 2>&1 | tr '\n' ' '
+  "${PSQL[@]}" -d "$TEST_DB" -f "$QUERIES" 2>&1 | grep -E '^s[0-9]+\|' | tr '\n' ' '
 }
 
 # all_rows: every row of the table, in id order, on one line.
